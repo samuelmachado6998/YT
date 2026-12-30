@@ -19,14 +19,13 @@ Os nomes de alguns botões podem mudar; o caminho é este.
 
 ## 3. Autorizar o YouTube: criar a aplicação
 
-1. Em <https://console.cloud.google.com/projectcreate>, cria um projeto. Usa a **mesma conta Google do canal**.
-2. Em <https://console.cloud.google.com/apis/library/youtube.googleapis.com>, carrega em **Enable**.
-3. Em <https://console.cloud.google.com/auth/overview>, carrega em **Get started** e preenche o nome da aplicação e o teu e-mail.
-   - Em **Audience**, escolhe **Personal** se a opção aparecer.
-   - Se só houver **External**, cria assim e depois carrega em **Publish app** para ficar **In production**. Se ficar em *Testing*, a autorização expira ao fim de 7 dias.
-4. Em <https://console.cloud.google.com/auth/clients>, carrega em **Create client** e escolhe **Web application**.
-5. Em **Authorized redirect URIs**, acrescenta exatamente `https://developers.google.com/oauthplayground` e carrega em **Create**.
-6. Guarda o **Client ID** e o **Client secret**.
+Usa a **mesma conta Google do canal**. O modo pessoal não exige validação nem publicação da app, e a autorização não expira ao fim de 7 dias.
+
+1. Abre <https://console.cloud.google.com/auth/overview/personal> e escolhe **Web application**.
+2. Em **Authorized redirect URIs**, cola exatamente `https://developers.google.com/oauthplayground`.
+3. Aceita os termos e carrega em **Continue**.
+4. Carrega em **Download JSON** antes de fechar a janela: o **Client secret** não volta a ser mostrado. Os valores estão em `client_id` e `client_secret`. Nunca ponhas este ficheiro no repositório.
+5. Em <https://console.cloud.google.com/apis/library/youtube.googleapis.com>, confirma no topo que está selecionado o projeto novo (costuma chamar-se `personal-mode-app`) e carrega em **Enable**.
 
 ## 4. Autorizar o YouTube: obter o *refresh token*
 
@@ -78,6 +77,6 @@ O sistema repete sozinho duas vezes. Se não resolver, abre um *issue* com a lig
 |---|---|
 | `GEMINI_API_KEY` em falta ou recusada | Repete o passo 2 e atualiza o segredo |
 | `YouTube sign-in refused` | Repete o passo 4 e atualiza `YT_REFRESH_TOKEN` |
-| `YouTube refused the upload: HTTP 403` | Confirma que a API está ativa (passo 3.2) e que o canal pode enviar vídeos |
+| `YouTube refused the upload: HTTP 403` | Confirma que a API está ativa (passo 3.5) e que o canal pode enviar vídeos |
 | `Could not save the register` | Confirma as permissões do passo 1.3 |
 | `no fresh topic found` ou tema desistido | Acrescenta temas mais visuais a `data/topics.txt` |
