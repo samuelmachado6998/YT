@@ -82,17 +82,19 @@ def develop(t, V, cfg):
     tb, au = timed(b, cfg)
     if not cfg["video"]["min_seconds"] <= tb["seconds"] <= cfg["video"]["max_seconds"]:
         raise RuntimeError(f"narration lasts {tb['seconds']:.0f}s, outside the allowed range")
-    frames = stills(tb)
-    try:   # the storyboard already builds, so a failed review must not throw it away
-        b2, changed = writer.review(b, V, frames)
-        if changed:
-            tb2, au2 = timed(b2, cfg)
-            stills(tb2, changed)   # proves that the corrected scenes build
-            b, tb, au = b2, tb2, au2
-    except Fatal:
-        raise
-    except Exception as e:
-        log(f"picture review skipped: {type(e).__name__}: {str(e)[:200]}")
+    # Nobody watches the video before it goes live, so the pictures must pass here or the topic is dropped.
+    show = None
+    for turn in range(3):
+        b2, changed, defects = writer.review(b, V, stills(tb, show))
+        log(f"picture review {turn + 1}: {len(defects)} defects")
+        if not defects:
+            break
+        if turn == 2 or not changed:
+            if len(defects) > 1:
+                raise RuntimeError("the pictures are not good enough: " + "; ".join(str(d.get("problem")) for d in defects)[:300])
+            break
+        b, show = b2, changed
+        tb, au = timed(b, cfg)
     return b, tb, au, s
 
 
@@ -109,7 +111,7 @@ def plan(topic=None, board_path=None):
 
         V = validate.vocabulary()
         for attempt in range(4):
-            t = writer.pick_topic(db, topic)
+            t = writer.pick_topic(db, V, topic)
             log("topic:", t["question"], "|", t.get("category"))
             try:
                 b, tb, au, s = develop(t, V, cfg)

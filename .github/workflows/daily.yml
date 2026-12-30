@@ -4,6 +4,8 @@ on:
   schedule:
     # Times are UTC. One video a day for now. For three a day, remove the # from the other two lines.
     - cron: "17 16 * * *"
+    # Second chance the next morning, after the free Gemini allowance renews. Does nothing when a video went out in the last 20 hours.
+    - cron: "17 9 * * *"
     # - cron: "17 10 * * *"
     # - cron: "17 21 * * *"
   workflow_dispatch:
@@ -39,16 +41,29 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }}
+      - id: need
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          if [ "$CRON" = "17 9 * * *" ] && [ "$(sqlite3 data/curi.sqlite "select count(*) from videos where status='published' and updated > strftime('%Y-%m-%dT%H:%M:%SZ','now','-20 hours')")" != "0" ]; then
+            echo "Yesterday's video went out: nothing to do."
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: ./.github/actions/prepare
+        if: steps.need.outputs.go
       - id: plan
+        if: steps.need.outputs.go
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TOPIC: ${{ inputs.topic }}
           BOARD: ${{ inputs.board }}
         run: python -m pipeline.main plan --topic "$TOPIC" --board "$BOARD"
       - name: Reserve the topic
+        if: steps.need.outputs.go
         run: bash scripts/commit_db.sh "Plan ${{ steps.plan.outputs.id }}"
       - uses: actions/upload-artifact@v7
+        if: steps.need.outputs.go
         with:
           name: plan
           path: |
@@ -59,6 +74,7 @@ jobs:
 
   render:
     needs: plan
+    if: needs.plan.outputs.shards
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:

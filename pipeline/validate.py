@@ -59,6 +59,9 @@ def _check(b, V, seconds):
     if not isinstance(b.get("scenes"), list) or not 5 <= len(b["scenes"]) <= 14:
         return ["scenes: need between 5 and 14 scenes"]
     one(b.get("music"), MOODS, "music")
+    plain = [i + 1 for i, s in enumerate(b["scenes"]) if not s.get("actors") and (s.get("set") or {}).get("type") != "vessel" and all(p.get("type") in ("custom", "text3d") for p in s.get("props", []))]
+    if len(plain) > len(b["scenes"]) // 4:
+        e.append(f"scenes {plain} show only custom shapes or text, which look crude. At most {len(b['scenes']) // 4} scenes may; put a person, an organ or a library prop at the centre of the others")
     total = 0
     for i, s in enumerate(b["scenes"]):
         w = f"scene {i + 1}"

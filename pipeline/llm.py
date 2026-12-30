@@ -45,13 +45,14 @@ def _call(model, body):
     return txt
 
 
-def ask(prompt, system=None, images=(), temperature=1.0):
-    """Returns parsed JSON. Falls back to the next configured model when one is unavailable."""
+def ask(prompt, system=None, images=(), temperature=1.0, simple=False):
+    """Returns parsed JSON. Falls back to the next configured model when one is unavailable.
+    Only `simple` jobs may use the helper models: a weak model writes and directs weak videos, and those go live unattended."""
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in images]
     body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
-    models = config()["llm"]["models"]
+    models = config()["llm"]["models"] + (config()["llm"].get("helpers", []) if simple else [])
     last = None
     for m in models:
         for _ in range(2):
@@ -70,4 +71,6 @@ def ask(prompt, system=None, images=(), temperature=1.0):
                 last = e
                 break
         log(f"model {m} failed: {last}")
-    raise RuntimeError(f"all models failed: {last}")
+    if isinstance(last, json.JSONDecodeError):
+        raise RuntimeError(f"no model gave a usable answer: {last}")
+    raise Fatal(f"no good model is available now: {last}")   # the service is the problem, not the topic

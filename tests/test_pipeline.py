@@ -266,5 +266,42 @@ class Sound(unittest.TestCase):
         self.assertTrue(all(a[2] <= b[1] + 1e-6 for a, b in zip(g, g[1:])))
 
 
+class PictureGate(unittest.TestCase):
+    """Videos go live unattended, so bad pictures must stop a topic."""
+
+    def run_with(self, reviews):
+        from pipeline import main, util, writer
+        reviews = list(reviews)
+        board = {"scenes": [{}] * 8}
+        with mock.patch.object(writer, "write_script", return_value={"title": "t"}), mock.patch.object(writer, "storyboard", return_value=dict(board)), \
+                mock.patch.object(main, "timed", return_value=({"seconds": 40}, [])), mock.patch.object(main, "stills", return_value=[]), \
+                mock.patch.object(writer, "review", side_effect=lambda b, V, f: (b, *reviews.pop(0))):
+            main.develop({}, {}, util.config())
+        return len(reviews)
+
+    def test_repaired_pictures_pass(self):
+        self.assertEqual(self.run_with([([1, 2], [{"problem": "dark"}] * 2), ([], [])]), 0)
+
+    def test_bad_pictures_drop_the_topic(self):
+        with self.assertRaises(RuntimeError):
+            self.run_with([([1, 2], [{"problem": "dark"}] * 2)] * 3)
+
+    def test_crude_storyboard_is_refused(self):
+        from pipeline import validate
+        b = copy.deepcopy(DEMO)
+        for s in b["scenes"][:5]:
+            s.update(actors=[], set={"type": "ocean"}, props=[{"id": "x", "type": "custom", "parts": [{"shape": "box"}]}])
+        self.assertTrue(any("crude" in m for m in validate.check(b, validate.vocabulary())))
+
+    def test_topic_prompt_lists_what_can_be_shown(self):
+        from pipeline import validate, writer
+        seen = []
+        db = mock.Mock(used=lambda: [], recent_categories=lambda: [], duplicate_of=lambda q: None)
+        with mock.patch.object(writer, "queued_topic", return_value=None), mock.patch.object(writer, "supported", return_value={"question": "q"}), \
+                mock.patch.object(writer, "ask", side_effect=lambda p, *a, **k: (seen.append(p), {"topics": []})[1]):
+            writer.pick_topic(db, validate.vocabulary())
+        self.assertIn("heart", seen[0])
+
+
 if __name__ == "__main__":
     unittest.main()

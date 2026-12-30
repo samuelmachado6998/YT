@@ -29,13 +29,13 @@ def queued_topic(db):
     return None
 
 
-def pick_topic(db, forced=None):
+def pick_topic(db, V, forced=None):
     want = forced or queued_topic(db)
     cats = config()["channel"]["categories"]
     if want:
         return ask(f"""The channel owner asked for a video about: {want!r}
 Keep the owner's idea. If it is not in English, translate it. Return JSON:
-{{"question": "the hook question in English", "category": one of {cats}, "angle": "the most surprising true angle", "queries": ["3 to 5 Wikipedia searches that would verify it"]}}""", VOICE) | {"owner_topic": want}
+{{"question": "the hook question in English", "category": one of {cats}, "angle": "the most surprising true angle", "queries": ["3 to 5 Wikipedia searches that would verify it"]}}""", VOICE, simple=True) | {"owner_topic": want}
     recent = db.recent_categories()
     pool = [c for c in cats if c not in recent[:4]] or cats
     used = db.used()[-250:]
@@ -44,8 +44,9 @@ Keep the owner's idea. If it is not in English, translate it. Return JSON:
         r = ask(f"""Suggest 6 topics in the category {cat!r} for a 40-second animated Short.
 Each must be surprising, checkable on Wikipedia, easy to SHOW with 3D people, organs, planets or simple objects, and different from all of these already used:
 {json.dumps(used, ensure_ascii=False)}
+The film can show ONLY these well, so at least three quarters of the story must play out with them: people ({', '.join(V['characters'])}), organs inside them ({', '.join(V['organs'])}), props ({', '.join(p for p in V['props'] if p not in ('custom', 'text3d'))}), places ({', '.join(V['sets'])}). There are no animals, vehicles, machines or crowds: do not suggest topics about them.
 The best topics have one clear cause and effect that unfolds step by step ("what happens if..."), not a biography, a list or a famous anecdote.
-Return JSON: {{"topics": [{{"question": "hook question", "angle": "the surprising true answer in one sentence", "queries": ["exact title of the English Wikipedia article whose text states that answer", "2 more article titles"], "appeal": 1-10, "easy_to_animate": 1-10}}]}}""", VOICE, temperature=1.1)
+Return JSON: {{"topics": [{{"question": "hook question", "angle": "the surprising true answer in one sentence", "queries": ["exact title of the English Wikipedia article whose text states that answer", "2 more article titles"], "appeal": 1-10, "easy_to_animate": 1-10}}]}}""", VOICE, temperature=1.1, simple=True)
         ideas = [t for t in r.get("topics", []) if t.get("question") and t.get("queries") and not db.duplicate_of(t["question"])]
         ideas.sort(key=lambda t: -(t.get("appeal", 0) + t.get("easy_to_animate", 0)))
         t = supported(ideas[:4])
@@ -67,7 +68,7 @@ def supported(ideas):
     r = ask(f"""Below are video ideas, each followed by its sources. For each idea decide whether the sources themselves answer the question directly and hold enough detail for a forty-second step-by-step explanation. Ignore what you know from elsewhere.
 {text}
 
-Return JSON: {{"ideas": [{{"idea": 1, "answered": true, "answer": "the answer according to the sources", "quote": "6 to 30 consecutive words copied from the sources that state it", "surprise": 1-10}}]}}""", VOICE, temperature=.2)
+Return JSON: {{"ideas": [{{"idea": 1, "answered": true, "answer": "the answer according to the sources", "quote": "6 to 30 consecutive words copied from the sources that state it", "surprise": 1-10}}]}}""", VOICE, temperature=.2, simple=True)
     ok = []
     for x in r.get("ideas", []):
         i = int(x.get("idea", 0)) - 1
@@ -95,7 +96,7 @@ Write the narration, 100 to 140 words in 8 to 11 scenes:
 - Tell ONE story: every scene is a step towards answering that question, in the order things happen. No biography, no list of loose facts, no side stories.
 - Next: set the situation quickly, then escalate step by step, one visual idea per scene.
 - About three quarters in: the most surprising fact, which must be part of the answer.
-- Last scene: a line that flows straight back into scene 1's opening words, so the video loops.
+- Last scene: a complete, natural sentence that closes the story with its consequence for the viewer. Never an unfinished phrase, never a mention of the question or the video.
 Write all numbers as words. If the sources contradict the angle, follow the sources, but still answer the question.
 List every factual claim with an exact quote of 6 to 30 consecutive words copied from the source.
 {notes}
@@ -130,7 +131,7 @@ SOURCES:
 {pack}
 
 Report every statement that is wrong, exaggerated, missing important context, or not supported by the sources. Ignore pure rhetoric, questions and common knowledge.
-Also report, as a problem of scene 1: a narration that does not clearly answer the question, drifts to another subject, or tells events out of order.
+Also report, as a problem of scene 1: a narration that does not clearly answer the question, drifts to another subject, tells events out of order, or contains a clumsy or unfinished sentence.
 Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "..."}}]}} with an empty list when all is well.""", "You are precise and hard to impress.", temperature=.1)
     return r.get("problems", [])
 
@@ -180,9 +181,11 @@ Storyboard:
 
 {GUIDE}
 
-Judge only real defects: main subject out of frame, cut off, tiny or hidden; objects intersecting faces; empty or black frames; picture unrelated to the narration.
+Judge only real defects: main subject out of frame, cut off, tiny or hidden; objects intersecting faces; empty or black frames; picture unrelated to the narration; a subject built from primitives that a viewer would not recognise without the narration (replace it with a person, an organ or a library prop).
 For each defective scene return the complete corrected scene with the same narration. Return JSON: {{"defects": [{{"scene": 1, "problem": "...", "fixed": {{...}}}}]}}; an empty list if all is fine.""", VOICE, images=[b for _, b in stills], temperature=.3)
-    r = prune(r)
+    r = prune(r) or {}
+    if not isinstance(r.get("defects", []), list):
+        raise RuntimeError("the picture review came back in the wrong form")
     new = json.loads(json.dumps(board))
     changed = []
     for d in r.get("defects", []):
@@ -195,4 +198,4 @@ For each defective scene return the complete corrected scene with the same narra
             else:
                 changed.append(i)
                 log(f"scene {i + 1} corrected: {d.get('problem')}")
-    return new, changed
+    return new, changed, [d for d in r.get("defects", []) if isinstance(d, dict)]
