@@ -163,9 +163,9 @@ class Gemini(unittest.TestCase):
         self.assertNotIn("k", s.seen[0][1].split("?")[-1].split("key=")[1:])
 
     def test_next_model_when_missing(self):
-        r, s = self.run_with(lambda n, m, path, *a: (404, {}, {}) if "3.8" in path else self.ok)
+        r, s = self.run_with(lambda n, m, path, *a: (404, {}, {}) if util.config()["llm"]["models"][0] in path else self.ok)
         self.assertEqual(r, {"a": 1})
-        self.assertIn("3.6", s.seen[-1][1])
+        self.assertIn(util.config()["llm"]["models"][1], s.seen[-1][1])
 
     def test_bad_key_stops_at_once(self):
         with self.assertRaises(util.Fatal):
