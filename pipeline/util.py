@@ -15,6 +15,11 @@ class Fatal(Exception):
     """An error that retrying cannot fix (bad credentials, exhausted quota, invalid configuration)."""
 
 
+def secret(name):
+    """A key from the environment, without the spaces, quotes or line breaks that copying on a phone can add."""
+    return os.environ.get(name, "").strip().strip("\"'").strip()
+
+
 def log(*a):
     print(time.strftime("[%H:%M:%S]"), *a, flush=True)
 

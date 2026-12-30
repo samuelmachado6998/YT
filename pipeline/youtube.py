@@ -4,7 +4,7 @@ from pathlib import Path
 
 import requests
 
-from .util import Fatal, log, retry
+from .util import Fatal, log, retry, secret
 
 TOKEN = os.environ.get("YT_TOKEN_URL", "https://oauth2.googleapis.com/token")
 UPLOAD = os.environ.get("YT_UPLOAD_URL", "https://www.googleapis.com/upload/youtube/v3/videos")
@@ -13,12 +13,12 @@ KEYS = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
 
 
 def configured():
-    return all(os.environ.get(k) for k in KEYS)
+    return all(secret(k) for k in KEYS)
 
 
 @retry(tries=5)
 def token():
-    r = requests.post(TOKEN, data=dict(client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"], refresh_token=os.environ["YT_REFRESH_TOKEN"],
+    r = requests.post(TOKEN, data=dict(client_id=secret("YT_CLIENT_ID"), client_secret=secret("YT_CLIENT_SECRET"), refresh_token=secret("YT_REFRESH_TOKEN"),
                                        grant_type="refresh_token"), timeout=40)
     if r.status_code in (400, 401):
         raise Fatal(f"YouTube sign-in refused ({r.json().get('error')}). Create a new refresh token: see docs/INSTALACAO.md, step 4.")

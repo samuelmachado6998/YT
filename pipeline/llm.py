@@ -6,7 +6,7 @@ import re
 
 import requests
 
-from .util import Fatal, config, log, retry
+from .util import Fatal, config, log, retry, secret
 
 BASE = os.environ.get("GEMINI_BASE", "https://generativelanguage.googleapis.com/v1beta")
 
@@ -17,7 +17,7 @@ class Busy(RuntimeError):
 
 @retry(tries=6, base=6)
 def _call(model, body):
-    key = os.environ.get("GEMINI_API_KEY")
+    key = secret("GEMINI_API_KEY")
     if not key:
         raise Fatal("GEMINI_API_KEY is not set")
     r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=240)

@@ -212,6 +212,27 @@ def finish(publish=True):
         gh_output(youtube=yt)
 
 
+def check():
+    """Tests the four keys without making or uploading anything. Prints only whether each one works."""
+    from . import llm, youtube
+    from .util import secret
+
+    bad = 0
+    for k in ("GEMINI_API_KEY", *youtube.KEYS):
+        ok = bool(secret(k))
+        bad += not ok
+        log(f"{k}: {'present' if ok else 'MISSING'}")
+    for name, fn in (("Gemini", lambda: llm.ask('Return JSON: {"ok": true}')), ("YouTube sign-in", youtube.token)):
+        try:
+            fn()
+            log(f"{name}: works")
+        except Exception as e:
+            bad += 1
+            log(f"{name}: FAILED: {str(e)[:300]}")
+    if bad:
+        raise SystemExit(1)
+
+
 def fail(msg):
     db = DB()
     p = WORK / "plan.json"
@@ -224,7 +245,7 @@ def fail(msg):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["plan", "render", "finish", "fail", "local"])
+    ap.add_argument("cmd", choices=["plan", "render", "finish", "fail", "local", "check"])
     ap.add_argument("--topic")
     ap.add_argument("--board")
     ap.add_argument("--shard", type=int, default=0)
@@ -237,6 +258,8 @@ def main():
         render(q.shard)
     elif q.cmd == "finish":
         finish(not q.no_publish)
+    elif q.cmd == "check":
+        check()
     elif q.cmd == "fail":
         fail(q.error)
     else:
