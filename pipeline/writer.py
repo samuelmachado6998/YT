@@ -44,16 +44,41 @@ Keep the owner's idea. If it is not in English, translate it. Return JSON:
         r = ask(f"""Suggest 6 topics in the category {cat!r} for a 40-second animated Short.
 Each must be surprising, checkable on Wikipedia, easy to SHOW with 3D people, organs, planets or simple objects, and different from all of these already used:
 {json.dumps(used, ensure_ascii=False)}
-Return JSON: {{"topics": [{{"question": "hook question", "angle": "the surprising true answer in one sentence", "queries": ["3 to 5 Wikipedia searches"], "appeal": 1-10, "easy_to_animate": 1-10}}]}}""", VOICE, temperature=1.2)
-        for t in sorted(r.get("topics", []), key=lambda t: -(t.get("appeal", 0) + t.get("easy_to_animate", 0))):
-            if t.get("question") and t.get("queries") and not db.duplicate_of(t["question"]):
-                return {**t, "category": cat}
-        log("every suggestion was too close to an earlier video, trying again")
+The best topics have one clear cause and effect that unfolds step by step ("what happens if..."), not a biography, a list or a famous anecdote.
+Return JSON: {{"topics": [{{"question": "hook question", "angle": "the surprising true answer in one sentence", "queries": ["exact title of the English Wikipedia article whose text states that answer", "2 more article titles"], "appeal": 1-10, "easy_to_animate": 1-10}}]}}""", VOICE, temperature=1.1)
+        ideas = [t for t in r.get("topics", []) if t.get("question") and t.get("queries") and not db.duplicate_of(t["question"])]
+        ideas.sort(key=lambda t: -(t.get("appeal", 0) + t.get("easy_to_animate", 0)))
+        t = supported(ideas[:4])
+        if t:
+            return {**t, "category": cat}
+        log(f"no suggestion in {cat!r} is new and answered by its sources, trying again")
     raise RuntimeError("no fresh topic found")
 
 
+def supported(ideas):
+    """Reads the sources first and keeps the idea whose surprising answer they really state, proven by a quote."""
+    for t in ideas:
+        t["src"] = research.gather(t["question"] + " " + t.get("angle", ""), t["queries"][:3])
+    ideas = [t for t in ideas if t["src"]]
+    if not ideas:
+        return None
+    text = "\n\n".join(f"### IDEA {i + 1}: {t['question']}\nExpected answer: {t.get('angle', '')}\n" + "\n".join(f"[{s['title']}] {s['text'][:6000]}" for s in t["src"])
+                       for i, t in enumerate(ideas))
+    r = ask(f"""Below are video ideas, each followed by its sources. For each idea decide whether the sources themselves answer the question directly and hold enough detail for a forty-second step-by-step explanation. Ignore what you know from elsewhere.
+{text}
+
+Return JSON: {{"ideas": [{{"idea": 1, "answered": true, "answer": "the answer according to the sources", "quote": "6 to 30 consecutive words copied from the sources that state it", "surprise": 1-10}}]}}""", VOICE, temperature=.2)
+    ok = []
+    for x in r.get("ideas", []):
+        i = int(x.get("idea", 0)) - 1
+        if x.get("answered") is True and 0 <= i < len(ideas) and research.quote_found(x.get("quote") or "", ideas[i]["src"]):
+            ok.append((x.get("surprise", 0), -i, {**ideas[i], "angle": x.get("answer") or ideas[i].get("angle", "")}))
+    log(f"{len(ok)} of {len(ideas)} ideas are answered by their sources")
+    return max(ok, key=lambda o: o[:2])[2] if ok else None
+
+
 def write_script(topic):
-    src = research.gather(topic["question"], topic["queries"])
+    src = topic.get("src") or research.gather(topic["question"], topic["queries"])
     if len(src) < 1:
         raise RuntimeError("no usable sources for this topic")
     pack = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text']}" for s in src)
@@ -66,11 +91,12 @@ SOURCES (your only source of facts):
 {pack}
 
 Write the narration, 100 to 140 words in 8 to 11 scenes:
-- Scene 1 (3 seconds): the question or a startling true statement.
+- Scene 1 (3 seconds): the question above, shortened to what a viewer cannot scroll past.
+- Tell ONE story: every scene is a step towards answering that question, in the order things happen. No biography, no list of loose facts, no side stories.
 - Next: set the situation quickly, then escalate step by step, one visual idea per scene.
-- About three quarters in: the most surprising fact.
+- About three quarters in: the most surprising fact, which must be part of the answer.
 - Last scene: a line that flows straight back into scene 1's opening words, so the video loops.
-Write all numbers as words. If the sources contradict the angle, follow the sources.
+Write all numbers as words. If the sources contradict the angle, follow the sources, but still answer the question.
 List every factual claim with an exact quote of 6 to 30 consecutive words copied from the source.
 {notes}
 Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{"narration": "...", "idea": "what we see"}}],
@@ -83,7 +109,7 @@ Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{
             log(f"script attempt {attempt + 1}: {len(bad)} quotes not found in the sources")
             notes = "These quotes were NOT found word for word in the sources. Remove or correct the claims:\n" + json.dumps(bad)
             continue
-        problems = fact_check(r, src)
+        problems = fact_check(r, src, topic["question"])
         if not problems:
             r["sources"] = [{"claim": c["claim"], "quote": c["quote"], "url": next(s["url"] for s in src if research.quote_found(c["quote"], [s]))} for c in r["claims"]]
             return r
@@ -92,10 +118,11 @@ Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{
     raise RuntimeError("could not produce a script that passes the fact check")
 
 
-def fact_check(script, src):
+def fact_check(script, src, question):
     """A second, sceptical pass that sees only the narration and the sources."""
     pack = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text']}" for s in src)
-    r = ask(f"""You are a strict fact checker. Compare the narration with the sources.
+    r = ask(f"""You are a strict fact checker and story editor. Compare the narration with the sources.
+QUESTION THE VIDEO PROMISES TO ANSWER: {question}
 NARRATION:
 {chr(10).join(f"{i + 1}. {s['narration']}" for i, s in enumerate(script['scenes']))}
 
@@ -103,6 +130,7 @@ SOURCES:
 {pack}
 
 Report every statement that is wrong, exaggerated, missing important context, or not supported by the sources. Ignore pure rhetoric, questions and common knowledge.
+Also report, as a problem of scene 1: a narration that does not clearly answer the question, drifts to another subject, or tells events out of order.
 Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "..."}}]}} with an empty list when all is well.""", "You are precise and hard to impress.", temperature=.1)
     return r.get("problems", [])
 

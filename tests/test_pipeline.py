@@ -234,6 +234,15 @@ class Writing(unittest.TestCase):
         self.assertIn("NOT found word for word", asked[1])
         self.assertIn("exaggerated", asked[3])
 
+    def test_only_ideas_answered_by_their_sources_survive(self):
+        ideas = [{"question": "a", "queries": ["x"]}, {"question": "b", "queries": ["x"]}, {"question": "c", "queries": ["x"]}]
+        r = {"ideas": [{"idea": 1, "answered": True, "answer": "A", "quote": "this quote does not exist in there", "surprise": 10},
+                       {"idea": 2, "answered": True, "answer": "B", "quote": Q, "surprise": 6}, {"idea": 3, "answered": False, "quote": None, "surprise": 9}]}
+        with mock.patch.object(research, "gather", return_value=SRC), mock.patch.object(writer, "ask", return_value=r):
+            self.assertEqual(writer.supported(ideas)["angle"], "B")
+        with mock.patch.object(research, "gather", return_value=[]):
+            self.assertIsNone(writer.supported([{"question": "a", "queries": ["x"]}]))
+
     def test_storyboard_is_repaired(self):
         script = {"scenes": [{"narration": s["narration"]} for s in DEMO["scenes"]]}
         broken = copy.deepcopy(DEMO)
