@@ -33,4 +33,4 @@ publish:
   synthetic_media_label: false
   footer: "Animated in 3D with Blender. Narrated by a synthetic voice. For education only, not medical advice."
 
-shards: 16                 # parallel render machines (GitHub Free allows 20 at once)
+shards: 20                 # parallel render machines (GitHub Free allows 20 at once)
