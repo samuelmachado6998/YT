@@ -1,0 +1,125 @@
+name: Daily Short
+
+on:
+  schedule:
+    # Times are UTC. One video a day for now. For three a day, remove the # from the other two lines.
+    - cron: "17 16 * * *"
+    # - cron: "17 10 * * *"
+    # - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic for this video (empty = next in data/topics.txt, or a new one)"
+        required: false
+      board:
+        description: "Ready-made storyboard, e.g. boards/demo_heart.json (never uploaded)"
+        required: false
+      upload:
+        description: "Send to YouTube when finished"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorts
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      id: ${{ steps.plan.outputs.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/prepare
+      - id: plan
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIC: ${{ inputs.topic }}
+          BOARD: ${{ inputs.board }}
+        run: python -m pipeline.main plan --topic "$TOPIC" --board "$BOARD"
+      - name: Reserve the topic
+        run: bash scripts/commit_db.sh "Plan ${{ steps.plan.outputs.id }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plan
+          path: |
+            work/plan.json
+            work/n*.wav
+          retention-days: 7
+          overwrite: true
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/prepare
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: work
+      - run: python -m pipeline.main render --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frames-${{ matrix.shard }}
+          path: work/frames
+          retention-days: 2
+          compression-level: 0
+          overwrite: true
+
+  finish:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/prepare
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: work
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: frames-*
+          path: work/frames
+          merge-multiple: true
+      - name: Assemble, check and upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          # A ready-made storyboard is always a test, so it is never uploaded.
+          SKIP: ${{ (github.event_name == 'workflow_dispatch' && (!inputs.upload || inputs.board != '')) && '--no-publish' || '' }}
+        run: python -m pipeline.main finish $SKIP
+      - name: Register the video
+        if: always()
+        run: bash scripts/commit_db.sh "Video ${{ needs.plan.outputs.id }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: video
+          path: |
+            work/video.mp4
+            work/video.json
+          retention-days: 14
+          overwrite: true

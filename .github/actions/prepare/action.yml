@@ -1,0 +1,19 @@
+name: Prepare
+description: Python, Blender as a module, FFmpeg and the free models, all cached
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        cache: pip
+    - uses: actions/cache@v6
+      with:
+        path: vendor
+        key: vendor-${{ hashFiles('scripts/setup.sh') }}
+    - shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ffmpeg libxrender1 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libsm6 libgl1 libegl1 > /dev/null
+        pip install -q -r requirements.txt
+        bash scripts/setup.sh

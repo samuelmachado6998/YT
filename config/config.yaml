@@ -1,0 +1,33 @@
+# Everything you may want to change lives here.
+channel:
+  language: en
+  categories: [human body, science, history, historical curiosities, survival, natural phenomena, mysteries, technology, space, animals, hypothetical situations, little-known facts]
+
+llm:
+  # Tried in order. All of these have a free tier in the Gemini API (checked December 2026).
+  models: [gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite]
+
+video:
+  fps: 30
+  render_scale: 1.0        # 1.0 = native 1080x1920; 0.6 is about 2.5x faster and is upscaled
+  samples: 6
+  workers: 2               # renders side by side on each machine
+  min_seconds: 28
+  max_seconds: 58
+
+voice:
+  # Kokoro voices. One is picked per video so the channel does not sound cloned.
+  names: [af_heart, am_michael, af_bella, am_fenrir]
+  speed: 1.1
+
+publish:
+  # public:  goes live by itself, with no manual step.
+  # private: only you see it, and you publish it by hand in YouTube Studio after watching it.
+  privacy: public
+  notify_subscribers: true
+  category_id: "27"        # Education
+  # YouTube asks for this label on realistic synthetic scenes. These videos are plainly animated, so it is off.
+  synthetic_media_label: false
+  footer: "Animated in 3D with Blender. Narrated by a synthetic voice. For education only, not medical advice."
+
+shards: 16                 # parallel render machines (GitHub Free allows 20 at once)

@@ -1,0 +1,37 @@
+# How to direct a scene
+
+Each scene is one JSON object. The engine builds real 3D animation from it: rigged people, organs, planets, objects, lights, camera.
+
+World: metres. The floor is z=0. People are about 1.7 m tall (head at z=1.55, chest at z=1.2) and face the camera, which looks along +y. +x is screen right. Backgrounds start at y=2.5, so keep things between y=-1 and y=2.
+
+Times (`t`, `until`): seconds, "40%", or an anchor on a spoken word: "@stops", "@stops+0.2", "@the#2" (second "the"). Prefer anchors: action must land on the word.
+
+Fields
+- description: one sentence.
+- set: {"type", "color"}. studio = coloured sweep with a faint grid (best for people, organs and objects). dark = same, dark. room, hospital, meadow, desert (add "pyramids": true), snow, temple, ocean, space, vessel (inside an artery; "speed": [[seconds, speed], ...]; camera target [0,6,0], dist 8, lens 26).
+- actors: [{"id", "character", "loc", "facing" (degrees, 0 = to camera), "top": ["tshirt"|"longsleeve"|"tank", "#hex"], "bottom": ["jeans"|"skirt", "#hex"] (for ancient or medieval people use tshirt or longsleeve plus skirt in the same wool or linen colour: it reads as a tunic; never jeans),
+  "poses": [{"t", "pose", "dur"}], "expressions": [{"t", "name", "dur"}], "looks": [{"t", "yaw", "pitch"}], "walks": [{"t", "until", "to": [x,y,0], "run": true}],
+  "jolts": [{"t", "power"}], "shakes": [{"t", "until", "power"}], "pallor": [{"t", "to": 0..1}],
+  "xray": [{"region": "chest"|"head", "t", "until", "organs": [{"type": "heart", "scale": 1.25, "anim": [...]}]}],
+  "ghost": {"flow": [{"t", "to": 0..2}], "organs": [...]}  (whole body turns to glass with glowing vessels),
+  "holds": [{"type", "hand": "R"|"L", "scale": 0.2, "rot"}], "wears": [{"type": "roman_helmet", "scale": 0.24} | {"type": "stethoscope"}]}]
+  A person who falls: sway, buckle (0.4 s), falling (0.4 s), lying.
+  An x-ray window on a lying person only reads from above: "el" 70 to 80, close it ("until") at the moment the camera cuts away, and never move the camera to a low angle while it is open.
+- props: [{"id", "type", "loc", "rot" (degrees), "scale", "color", "anim": [{"do", "t", "dur", "to", ...}]}]
+  Sizes at scale 1: organs about 1.5 m, planets 1 m across, syringe 1.2 m, dna 2 m, virus 1 m, clock 1 m, tree 2 m, column 2 m, pyramid 2 m wide, sword 1 m, rocket 1.5 m, lightning 4 m tall with its foot at loc, red_cell 1 m. Put floating subjects at z=1.2 with scale 0.5 to 0.7.
+  anim: move/rotate {"to": [x,y,z]}, spin {"speed": deg/s}, scale {"to": factor}, appear, vanish, drop {"height"}, shake, pulse {"bpm"}, heart: beat {"bpm"}, stop, flutter; lungs: breathe {"rate"}, stop; glow {"to": 0..1}, fade_color {"to": 0..1, "color"}; thermometer: level {"to": 0..1}.
+  text3d {"text"} is for one number or a very short word. ecg {"loc", "width", "height"} follows the heart prop of the same scene.
+  custom builds anything else from primitives: "parts": [{"shape", "size": [x,y,z], "loc", "rot", "color", "metal", "rough", "glow", "alpha"}]. Use 5 to 30 parts and make the object recognisable. Add "grounded": true to props that stand on the floor.
+- camera: list of shots. {"t", "target": "actor.head|chest|hips|hands|feet" | prop id | [x,y,z], "dist", "az", "el" (degrees), "orbit" (degrees travelled), "push" (0.1 = drift 10% closer), "offset", "lens", "cut": false to glide from the previous shot, "dur", "shakes": [{"t","power"}]}
+  Distances with the default lens: head 0.9, head and shoulders 1.5, waist up 2.0, whole person 3.7, organ at scale 0.6: 2.2.
+- sfx: [{"t", "name", "until", "gain"}], fx: [{"t", "type", "until", "to"}], transition to the next scene.
+
+Rules
+1. Something meaningful moves in every scene: a pose change, an organ working, an object arriving. Never a still picture.
+2. The first frame of scene 1 already shows the most striking image. No fade-in.
+3. Change set, colour, scale and angle from scene to scene; alternate people, close-ups and big views. Do not use studio more than half of the time.
+4. The same person keeps the same character, top and bottom in all scenes.
+5. Two camera entries in most scenes; keep the main subject in the upper two thirds, because captions sit at 73% of the height. If a face or the key object must be there, add "captions": "top" to the scene and leave the top third empty.
+6. Two to four sound effects per scene, on the action.
+7. Anatomy and history must be right: the heart sits slightly to the person's left, period clothing and tools only, injections go into a vein and never into an organ.
+8. The last scene should end on framing close to the start of scene 1.

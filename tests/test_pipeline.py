@@ -1,0 +1,228 @@
+"""Run with: python -m unittest discover tests. Uses local stand-ins for Gemini, Wikipedia and YouTube; nothing leaves the machine."""
+import copy
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+
+os.environ["CURI_BACKOFF"] = "0.001"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import audio, board, compose, db, llm, main, research, util, validate, writer, youtube  # noqa: E402
+
+DEMO = json.loads((util.ROOT / "boards/demo_heart.json").read_text())
+V = validate.vocabulary()
+
+
+class Server:
+    """Answers with a scripted list of (status, headers, body) and records requests."""
+
+    def __init__(self, fn):
+        seen = self.seen = []
+
+        class H(BaseHTTPRequestHandler):
+            def go(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                seen.append((self.command, self.path, dict(self.headers), body))
+                st, hd, b = fn(len(seen), self.command, self.path, dict(self.headers), body)
+                b = b if isinstance(b, bytes) else json.dumps(b).encode()
+                self.send_response(st)
+                for k, v in hd.items():
+                    self.send_header(k, v)
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+            do_GET = do_POST = do_PUT = go
+
+            def log_message(self, *a):
+                pass
+
+        self.s = HTTPServer(("127.0.0.1", 0), H)
+        self.url = f"http://127.0.0.1:{self.s.server_port}"
+        threading.Thread(target=self.s.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.s.shutdown()
+        self.s.server_close()
+
+
+class Boards(unittest.TestCase):
+    words = [{"w": "Then,", "t0": .1, "t1": .3}, {"w": "it", "t0": .4, "t1": .5}, {"w": "stops.", "t0": .6, "t1": .9}, {"w": "it", "t0": 1.0, "t1": 1.1}]
+
+    def test_anchors(self):
+        w = lambda v: board.when(v, self.words, 2.0)
+        self.assertEqual(w("@stops"), .6)
+        self.assertAlmostEqual(w("@stops+0.2"), .8)
+        self.assertEqual(w("@it#2"), 1.0)
+        self.assertEqual(w("50%"), 1.0)
+        self.assertEqual(w(1.5), 1.5)
+        with self.assertRaises(board.BoardError):
+            w("@heart")
+
+    def test_demo_is_valid(self):
+        self.assertEqual(validate.check(DEMO, V), [])
+
+    def test_validator_catches(self):
+        def bad(fn):
+            b = copy.deepcopy(DEMO)
+            fn(b["scenes"])
+            return " ".join(validate.check(b, V))
+
+        self.assertIn("not available", bad(lambda s: s[0]["actors"][0]["poses"].append({"t": 0, "pose": "backflip"})))
+        self.assertIn("not a word", bad(lambda s: s[0]["sfx"].append({"t": "@banana", "name": "pop"})))
+        self.assertIn("not an actor", bad(lambda s: s[0]["camera"][0].update(target="ghost.head")))
+        self.assertIn("numbers as words", bad(lambda s: s[0].update(narration="What if your heart stopped beating for 10 seconds?")))
+        self.assertIn("nothing to look at", bad(lambda s: s[2].update(props=[])))
+        self.assertIn("three numbers", bad(lambda s: s[2]["props"][0].update(loc=[0, 1])))
+
+    def test_shards_cover_every_frame_once(self):
+        tb = {"fps": 30, "scenes": [{"duration": d} for d in (3.1, 4.7, 2.0)]}
+        for n in (1, 7, 16):
+            got = [(i, f) for sh in main.shards(tb, n) for i, a, b in sh for f in range(a, b)]
+            want = [(i, f) for i, s in enumerate(tb["scenes"]) for f in range(round(s["duration"] * 30))]
+            self.assertEqual(got, want)
+            parts = [(i, f) for sh in main.shards(tb, n) for p in main.split(sh, 2) for i, a, b in p for f in range(a, b)]
+            self.assertEqual(parts, want)
+
+
+class Register(unittest.TestCase):
+    def setUp(self):
+        self.d = db.DB(":memory:")
+
+    def test_duplicates(self):
+        self.d.put("a", topic="What would happen if your heart stopped beating for 10 seconds?")
+        self.assertTrue(self.d.duplicate_of("What happens if your heart stops beating for ten seconds?"))
+        self.assertTrue(self.d.duplicate_of("Your heart stopped for 10 seconds"))
+        self.assertFalse(self.d.duplicate_of("Why were Roman soldiers so powerful?"))
+        self.assertFalse(self.d.duplicate_of("What would happen if Earth stopped spinning?"))
+
+    def test_failed_topic_is_free_again(self):
+        self.d.put("a", topic="Could a human survive without gravity?")
+        self.d.put("a", status="failed", error="x")
+        self.assertIsNone(self.d.duplicate_of("Could a human survive without gravity?"))
+
+    def test_queue_skips_used(self):
+        with tempfile.TemporaryDirectory() as t:
+            q = Path(t) / "topics.txt"
+            q.write_text("# note\nWhy were Roman soldiers so powerful?\nWhat happens when lightning strikes a person?\n")
+            self.d.put("a", topic="Why were Roman soldiers so powerful?")
+            with mock.patch.object(writer, "QUEUE", q):
+                self.assertEqual(writer.queued_topic(self.d), "What happens when lightning strikes a person?")
+
+
+class Gemini(unittest.TestCase):
+    def run_with(self, fn):
+        s = Server(fn)
+        self.addCleanup(s.close)
+        with mock.patch.object(llm, "BASE", s.url), mock.patch.dict(os.environ, GEMINI_API_KEY="k"):
+            return llm.ask("hi"), s
+
+    ok = (200, {}, {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]})
+
+    def test_retries_when_busy(self):
+        r, s = self.run_with(lambda n, *a: (503, {}, {}) if n < 3 else self.ok)
+        self.assertEqual((r, len(s.seen)), ({"a": 1}, 3))
+        self.assertNotIn("k", s.seen[0][1].split("?")[-1].split("key=")[1:])
+
+    def test_next_model_when_missing(self):
+        r, s = self.run_with(lambda n, m, path, *a: (404, {}, {}) if "3.8" in path else self.ok)
+        self.assertEqual(r, {"a": 1})
+        self.assertIn("3.6", s.seen[-1][1])
+
+    def test_bad_key_stops_at_once(self):
+        with self.assertRaises(util.Fatal):
+            self.run_with(lambda *a: (403, {}, {}))
+
+
+class YouTube(unittest.TestCase):
+    env = dict(YT_CLIENT_ID="i", YT_CLIENT_SECRET="s", YT_REFRESH_TOKEN="r")
+
+    def go(self, fn, size=3000, chunk=1000):
+        s = Server(lambda n, m, p, h, b: fn(s, n, m, p, h, b))
+        self.addCleanup(s.close)
+        f = tempfile.NamedTemporaryFile(suffix=".mp4")
+        f.write(os.urandom(size))
+        f.flush()
+        with mock.patch.multiple(youtube, TOKEN=s.url + "/token", UPLOAD=s.url + "/up", CHUNK=chunk), mock.patch.dict(os.environ, self.env):
+            return youtube.upload(f.name, "A <b>title</b>", "d", ["x"]), s
+
+    def test_interrupted_upload_resumes_without_a_duplicate(self):
+        st = {"have": 0, "broke": False}
+
+        def fn(s, n, m, p, h, b):
+            if p == "/token":
+                return 200, {}, {"access_token": "t"}
+            if m == "POST":
+                return 200, {"Location": s.url + "/session"}, {}
+            if h["Content-Range"].startswith("bytes */"):
+                return 308, {"Range": f"bytes=0-{st['have'] - 1}"}, b""
+            a, z = map(int, h["Content-Range"].split()[1].split("/")[0].split("-"))
+            self.assertEqual(a, st["have"])
+            if a == 1000 and not st["broke"]:
+                st["broke"] = True
+                return 503, {}, b""
+            st["have"] = z + 1
+            return (200, {}, {"id": "VID"}) if st["have"] == 3000 else (308, {"Range": f"bytes=0-{z}"}, b"")
+
+        vid, s = self.go(fn)
+        self.assertEqual(vid, "VID")
+        self.assertEqual(sum(m == "POST" and p.startswith("/up") for m, p, *_ in s.seen), 1)
+        body = json.loads(next(b for m, p, h, b in s.seen if m == "POST" and p.startswith("/up")))
+        self.assertEqual(body["status"]["privacyStatus"], "private")
+        self.assertNotIn("<", body["snippet"]["title"])
+
+    def test_expired_sign_in_is_clear(self):
+        with self.assertRaisesRegex(util.Fatal, "refresh token"):
+            self.go(lambda *a: (400, {}, {"error": "invalid_grant"}))
+
+
+SRC = [{"id": "S1", "title": "Heart", "url": "https://en.wikipedia.org/wiki/Heart", "text": "The heart pumps blood through the blood vessels of the circulatory system. It beats around 72 times per minute at rest."}]
+Q = "The heart pumps blood through the blood vessels"
+
+
+class Writing(unittest.TestCase):
+    def test_quotes_must_be_real(self):
+        self.assertTrue(research.quote_found(Q, SRC))
+        self.assertFalse(research.quote_found("The heart pumps wine through the blood vessels", SRC))
+        self.assertFalse(research.quote_found("the heart", SRC))
+
+    def test_invented_quote_and_checker_objection_force_a_rewrite(self):
+        mk = lambda q: {"title": "T", "scenes": [{"narration": "It pumps."}], "claims": [{"claim": "c", "quote": x} for x in (Q, Q, q)], "description": "d", "hashtags": ["#shorts"]}
+        answers = [mk("this quote does not exist in there"), mk(Q), {"problems": [{"scene": 1, "why": "exaggerated"}]}, mk(Q), {"problems": []}]
+        asked = []
+        with mock.patch.object(research, "gather", return_value=SRC), mock.patch.object(writer, "ask", side_effect=lambda p, *a, **k: (asked.append(p), answers.pop(0))[1]):
+            r = writer.write_script({"question": "q", "queries": ["heart"]})
+        self.assertEqual(r["sources"][0]["url"], SRC[0]["url"])
+        self.assertIn("NOT found word for word", asked[1])
+        self.assertIn("exaggerated", asked[3])
+
+    def test_storyboard_is_repaired(self):
+        script = {"scenes": [{"narration": s["narration"]} for s in DEMO["scenes"]]}
+        broken = copy.deepcopy(DEMO)
+        broken["scenes"][1]["set"]["type"] = "volcano"
+        answers, asked = [broken, copy.deepcopy(DEMO)], []
+        with mock.patch.object(writer, "ask", side_effect=lambda p, *a, **k: (asked.append(p), answers.pop(0))[1]):
+            b = writer.storyboard({"question": "q"}, script, V)
+        self.assertEqual(b["scenes"][1]["set"]["type"], "dark")
+        self.assertIn("volcano", asked[1])
+
+
+class Sound(unittest.TestCase):
+    def test_every_named_effect_exists(self):
+        self.assertEqual(set(validate.SFX), set(audio.SFX))
+        self.assertEqual(set(validate.MOODS), set(audio.MOODS))
+
+    def test_captions_cover_all_words_in_order(self):
+        w = [{"w": x, "t0": i * .2, "t1": i * .2 + .18} for i, x in enumerate("Right now, it pushes about five liters of blood around.".split())]
+        g = compose.caption_groups(w)
+        self.assertEqual(" ".join(x[0] for x in g), "Right now, it pushes about five liters of blood around.")
+        self.assertTrue(all(a[2] <= b[1] + 1e-6 for a, b in zip(g, g[1:])))
+
+
+if __name__ == "__main__":
+    unittest.main()
