@@ -232,6 +232,13 @@ def check():
         ok = bool(secret(k))
         bad += not ok
         log(f"{k}: {'present' if ok else 'MISSING'}")
+    body = {"contents": [{"parts": [{"text": 'Return JSON: {"ok": true}'}]}], "generationConfig": {"responseMimeType": "application/json"}}
+    for m in config()["llm"]["models"]:   # one model out of allowance is no fault: the next one takes over
+        try:
+            llm._call(m, body)
+            log(f"{m}: works")
+        except Exception as e:
+            log(f"{m}: not now: {str(e)[:300]}")
     for name, fn in (("Gemini", lambda: llm.ask('Return JSON: {"ok": true}')), ("YouTube sign-in", youtube.token)):
         try:
             fn()
