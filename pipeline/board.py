@@ -10,6 +10,15 @@ class BoardError(ValueError):
     pass
 
 
+def prune(node):
+    """Drops empty (null) fields, which the model sometimes writes instead of leaving them out."""
+    if isinstance(node, dict):
+        return {k: prune(v) for k, v in node.items() if v is not None}
+    if isinstance(node, list):
+        return [prune(x) for x in node if x is not None]
+    return node
+
+
 def when(v, words, dur):
     if isinstance(v, (int, float)):
         return float(v)
@@ -17,7 +26,7 @@ def when(v, words, dur):
     m = re.fullmatch(r"(-?\d+(?:\.\d+)?)%", s)
     if m:
         return float(m[1]) / 100 * dur
-    m = re.fullmatch(r"@([^+\-#]+)(?:#(\d+))?([+-]\d*\.?\d+)?", s)
+    m = re.fullmatch(r"@((?:[^+\-#]|-(?=[A-Za-z]))+)(?:#(\d+))?([+-]\d*\.?\d+)?", s)
     if m:
         hits = [w for w in words if norm(w["w"]) == norm(m[1])]
         if not hits:

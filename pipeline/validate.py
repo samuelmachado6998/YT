@@ -18,6 +18,14 @@ def vocabulary():
 
 
 def check(b, V, seconds=(28, 58)):
+    """List of problems, empty when the storyboard can be built."""
+    try:
+        return _check(b, V, seconds)
+    except (TypeError, AttributeError, KeyError, ValueError) as x:
+        return [f"a field has the wrong type or shape ({type(x).__name__}: {x})"]
+
+
+def _check(b, V, seconds):
     e = []
 
     def one(v, allowed, where):
@@ -36,7 +44,7 @@ def check(b, V, seconds=(28, 58)):
         if isinstance(node, dict):
             for k, v in node.items():
                 if k in ("t", "until") and isinstance(v, str):
-                    m = re.fullmatch(r"@([^+\-#]+)(?:#(\d+))?([+-]\d*\.?\d+)?", v.strip())
+                    m = re.fullmatch(r"@((?:[^+\-#]|-(?=[A-Za-z]))+)(?:#(\d+))?([+-]\d*\.?\d+)?", v.strip())
                     if m:
                         if norm(m[1]) not in words:
                             e.append(f"{where}: anchor {v!r} is not a word of this scene's narration")

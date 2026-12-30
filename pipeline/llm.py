@@ -11,6 +11,10 @@ from .util import Fatal, config, log, retry, secret
 BASE = os.environ.get("GEMINI_BASE", "https://generativelanguage.googleapis.com/v1beta")
 
 
+class UsedUp(Fatal):
+    pass
+
+
 class Busy(RuntimeError):
     retry_after = 0
 
@@ -23,7 +27,10 @@ def _call(model, body):
     r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=480)
     log(f"{model} answered HTTP {r.status_code} in {r.elapsed.total_seconds():.0f}s")
     if r.status_code in (429, 500, 502, 503, 504):
-        e = Busy(f"HTTP {r.status_code} {r.text[:200]}")
+        quota = ", ".join(sorted(set(re.findall(r'"quotaId":\s*"([^"]+)"', r.text))))
+        if "PerDay" in quota:
+            raise UsedUp(f"daily free quota used up ({quota})")
+        e = Busy(f"HTTP {r.status_code} {quota} {' '.join(r.text.split())[:200]}")
         m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
         e.retry_after = min(75, int(m[1]) + 1) if m else 0
         raise e
@@ -55,7 +62,7 @@ def ask(prompt, system=None, images=(), temperature=1.0):
                 last = e
                 log(f"{m} returned malformed JSON, asking again")
             except Fatal as e:
-                if "not set" in str(e) or "401" in str(e) or "403" in str(e) or "API key" in str(e):
+                if not isinstance(e, UsedUp) and ("not set" in str(e) or "401" in str(e) or "403" in str(e) or "API key" in str(e)):
                     raise
                 last = e
                 break

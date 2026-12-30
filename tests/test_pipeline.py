@@ -80,6 +80,39 @@ class Boards(unittest.TestCase):
         self.assertIn("nothing to look at", bad(lambda s: s[2].update(props=[])))
         self.assertIn("three numbers", bad(lambda s: s[2]["props"][0].update(loc=[0, 1])))
 
+    def test_nulls_and_hyphens_are_tolerated(self):
+        b = copy.deepcopy(DEMO)
+        b["scenes"][2]["actors"] = None
+        self.assertTrue(validate.check(b, V))      # reported, not a crash
+        self.assertEqual(validate.check(board.prune(b), V), [])
+        w = [{"w": "thirty-eight", "t0": 1.0, "t1": 1.5}]
+        self.assertAlmostEqual(board.when("@thirty-eight-0.2", w, 3), .8)
+
+    def test_daily_quota_moves_on_to_the_next_model(self):
+        calls = []
+
+        class R:
+            elapsed = __import__("datetime").timedelta(seconds=1)
+
+            def __init__(self, code, text):
+                self.status_code, self.text = code, text
+
+            def json(self):
+                return json.loads(self.text)
+
+            def raise_for_status(self):
+                pass
+
+        def post(url, **k):
+            calls.append(url)
+            if len(calls) == 1:
+                return R(429, '{"error": {"details": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}')
+            return R(200, json.dumps({"candidates": [{"content": {"parts": [{"text": '{"ok": 1}'}]}}]}))
+
+        with mock.patch.dict(os.environ, GEMINI_API_KEY="k"), mock.patch.object(llm.requests, "post", post):
+            self.assertEqual(llm.ask("x"), {"ok": 1})
+        self.assertEqual(len(calls), 2)
+
     def test_shards_cover_every_frame_once(self):
         tb = {"fps": 30, "scenes": [{"duration": d} for d in (3.1, 4.7, 2.0)]}
         for n in (1, 7, 16):

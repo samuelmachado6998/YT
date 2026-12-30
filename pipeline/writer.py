@@ -4,6 +4,7 @@ import random
 from pathlib import Path
 
 from . import research, validate
+from .board import prune
 from .llm import ask
 from .util import ROOT, config, log
 
@@ -127,7 +128,7 @@ NOW DIRECT THIS VIDEO. Use the narration exactly as written, one storyboard scen
 Return JSON: {{"music": "...", "accent": "#ffe13a", "scenes": [...]}}"""
     notes, last = "", None
     for attempt in range(5):
-        b = ask(base + notes, VOICE, temperature=.9 if not notes else .4)
+        b = prune(ask(base + notes, VOICE, temperature=.9 if not notes else .4))
         if isinstance(b, list):
             b = {"scenes": b, "music": "wonder"}
         for s, t in zip(b.get("scenes", []), script["scenes"]):
@@ -147,12 +148,13 @@ def review(board, V, stills):
     """The model looks at test frames and repairs framing. `stills` = [(scene number, jpeg bytes)]."""
     r = ask(f"""These are test frames of an animated Short, in this order (scene numbers): {[n for n, _ in stills]}. Vertical 9:16, low resolution on purpose, captions are added later at about 73% height.
 Storyboard:
-{json.dumps([{k: s.get(k) for k in ('narration', 'set', 'actors', 'props', 'camera')} for s in board['scenes']])}
+{json.dumps([{k: s[k] for k in ('narration', 'set', 'actors', 'props', 'camera') if k in s} for s in board['scenes']])}
 
 {GUIDE}
 
 Judge only real defects: main subject out of frame, cut off, tiny or hidden; objects intersecting faces; empty or black frames; picture unrelated to the narration.
 For each defective scene return the complete corrected scene with the same narration. Return JSON: {{"defects": [{{"scene": 1, "problem": "...", "fixed": {{...}}}}]}}; an empty list if all is fine.""", VOICE, images=[b for _, b in stills], temperature=.3)
+    r = prune(r)
     new = json.loads(json.dumps(board))
     changed = []
     for d in r.get("defects", []):

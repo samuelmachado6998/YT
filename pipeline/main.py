@@ -21,7 +21,7 @@ import soundfile as sf
 
 from . import board as B
 from .db import DB
-from .util import ROOT, config, gh_output, log, save
+from .util import ROOT, Fatal, config, gh_output, log, save
 
 WORK = Path(os.environ.get("CURI_WORK", ROOT / "work"))
 
@@ -82,11 +82,17 @@ def develop(t, V, cfg):
     tb, au = timed(b, cfg)
     if not cfg["video"]["min_seconds"] <= tb["seconds"] <= cfg["video"]["max_seconds"]:
         raise RuntimeError(f"narration lasts {tb['seconds']:.0f}s, outside the allowed range")
-    b2, changed = writer.review(b, V, stills(tb))
-    if changed:
-        tb2, au2 = timed(b2, cfg)
-        stills(tb2, changed)   # proves that the corrected scenes build
-        b, tb, au = b2, tb2, au2
+    frames = stills(tb)
+    try:   # the storyboard already builds, so a failed review must not throw it away
+        b2, changed = writer.review(b, V, frames)
+        if changed:
+            tb2, au2 = timed(b2, cfg)
+            stills(tb2, changed)   # proves that the corrected scenes build
+            b, tb, au = b2, tb2, au2
+    except Fatal:
+        raise
+    except Exception as e:
+        log(f"picture review skipped: {type(e).__name__}: {str(e)[:200]}")
     return b, tb, au, s
 
 
@@ -108,7 +114,9 @@ def plan(topic=None, board_path=None):
             try:
                 b, tb, au, s = develop(t, V, cfg)
                 break
-            except (RuntimeError, B.BoardError) as e:
+            except Fatal:
+                raise
+            except Exception as e:
                 # Remember the topic as rejected, so neither the queue nor tomorrow's run gets stuck on it.
                 log(f"topic given up: {e}")
                 db.put(f"{vid}-x{attempt}", status="rejected", topic=t.get("owner_topic") or t["question"], category=t.get("category"), error=str(e)[:500])
