@@ -38,6 +38,8 @@ def _call(model, body):
         raise Fatal(f"Gemini HTTP {r.status_code}: {r.text[:400]}")
     r.raise_for_status()
     j = r.json()
+    u = j.get("usageMetadata") or {}
+    log(f"tokens: {u.get('promptTokenCount', 0)} in, {u.get('candidatesTokenCount', 0) + u.get('thoughtsTokenCount', 0)} out")
     c = (j.get("candidates") or [{}])[0]
     txt = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []) if not p.get("thought"))
     if not txt:
