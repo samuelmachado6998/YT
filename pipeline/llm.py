@@ -15,12 +15,13 @@ class Busy(RuntimeError):
     retry_after = 0
 
 
-@retry(tries=6, base=6)
+@retry(tries=4, base=8)
 def _call(model, body):
     key = secret("GEMINI_API_KEY")
     if not key:
         raise Fatal("GEMINI_API_KEY is not set")
-    r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=240)
+    r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=480)
+    log(f"{model} answered HTTP {r.status_code} in {r.elapsed.total_seconds():.0f}s")
     if r.status_code in (429, 500, 502, 503, 504):
         e = Busy(f"HTTP {r.status_code} {r.text[:200]}")
         m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
@@ -58,7 +59,7 @@ def ask(prompt, system=None, images=(), temperature=1.0):
                     raise
                 last = e
                 break
-            except Busy as e:
+            except (Busy, requests.RequestException) as e:
                 last = e
                 break
         log(f"model {m} failed: {last}")
