@@ -26,6 +26,16 @@ def token():
     return r.json()["access_token"]
 
 
+def visible(vid):
+    """Can anyone open the video? True, False, or None when YouTube gives no clear answer."""
+    try:
+        r = requests.get("https://www.youtube.com/oembed", params=dict(format="json", url=f"https://www.youtube.com/watch?v={vid}"), timeout=30)
+    except requests.RequestException:
+        return None
+    log(f"public page of {vid}: HTTP {r.status_code}")
+    return True if r.status_code == 200 else False if r.status_code in (401, 403, 404) else None
+
+
 def clean(s, n):
     return s.replace("<", "").replace(">", "").strip()[:n]
 

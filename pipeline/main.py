@@ -269,6 +269,9 @@ def check():
         except Exception as e:
             bad += 1
             log(f"{name}: FAILED: {str(e)[:300]}")
+    last = next((r["youtube_id"] for r in DB().c.execute("select youtube_id from videos where youtube_id is not null order by created desc limit 1")), None)
+    if last:
+        log(f"last video {last}: {({True: 'anyone can watch it', False: 'NOT visible to the public'}).get(youtube.visible(last), 'visibility unknown')}")
     if bad:
         raise SystemExit(1)
 
