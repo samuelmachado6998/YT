@@ -9,23 +9,23 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from . import audio
+from . import audio, lang
+from .board import norm
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 1080, 1920
-SMALL = {"a", "an", "of", "the", "to", "is", "it", "in", "on", "at", "by", "so", "or", "and", "for", "your", "you", "as", "if"}
 
 
-def caption_groups(words, min_len=.24):
+def caption_groups(words, min_len=.24, small=lang.EN["small"]):
     """One word at a time like the reference style, but tiny words ride along with the next so nothing flickers."""
+    small = {norm(x) for x in small.split()}
     out, buf = [], []
     for i, w in enumerate(words):
         buf.append(w)
         txt = " ".join(x["w"] for x in buf)
         end = words[i + 1]["t0"] if i + 1 < len(words) else w["t1"] + .15
-        plain = re.sub(r"[^a-z0-9']", "", w["w"].lower())
         stop = re.search(r"[.!?,;:]$", w["w"])
-        if i + 1 < len(words) and not stop and (plain in SMALL or end - buf[0]["t0"] < min_len) and len(txt) < 12:
+        if i + 1 < len(words) and not stop and (norm(w["w"]) in small or end - buf[0]["t0"] < min_len) and len(txt) < 12:
             continue
         out.append((txt, buf[0]["t0"], end))
         buf = []
@@ -132,9 +132,8 @@ def effects(img, fx, t, dur):
 
 def hot_words(board):
     """Numbers and the board's keywords get the accent colour."""
-    k = {re.sub(r"\W", "", w.lower()) for w in board.get("keywords", [])}
-    nums = {"two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twenty", "thirty", "hundred", "thousand", "million", "billion", "percent", "zero"}
-    return k | nums
+    k = {norm(x) for w in board.get("keywords", []) for x in w.split() if len(x) > 3}
+    return k | {norm(x) for x in lang.of(board)["numbers"].split()}
 
 
 def compose(board, frames_dir, voices, out, seed=0, crf=17, preset="medium"):
@@ -162,7 +161,7 @@ _S = {}
 
 
 def _start(board, frames_dir):
-    _S.update(board=board, dir=Path(frames_dir), cap=Captions(accent=board.get("accent", "#ffe13a")), hot=hot_words(board), groups=[caption_groups(s["words"]) for s in board["scenes"]])
+    _S.update(board=board, dir=Path(frames_dir), cap=Captions(accent=board.get("accent", "#ffe13a")), hot=hot_words(board), groups=[caption_groups(s["words"], small=lang.of(board)["small"]) for s in board["scenes"]])
 
 
 def _frame(job, k=5):
@@ -184,7 +183,7 @@ def _frame(job, k=5):
     im = Image.fromarray((np.asarray(im, np.float32) * VIG).astype(np.uint8))
     for txt, a, b in _S["groups"][si]:
         if a <= t < b:
-            hot = any(re.sub(r"\W", "", w.lower()) in _S["hot"] for w in txt.split())
+            hot = any(norm(w) in _S["hot"] for w in txt.split())
             _S["cap"].draw(im, txt, t - a, hot, y=.29 if s.get("captions") == "top" else .735)
             break
     return np.asarray(im).tobytes()

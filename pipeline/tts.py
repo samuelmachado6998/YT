@@ -24,11 +24,11 @@ def _trim(a, thr=.004):
     return (0, len(a)) if len(i) == 0 else (max(0, i[0] - 240), min(len(a), i[-1] + 1200))
 
 
-def speak(text, voice="af_heart", speed=1.1):
+def speak(text, voice="af_heart", speed=1.1, lang="en-us"):
     """Returns (samples, words) with words = [{'w', 't0', 't1'}] in seconds."""
     k = _model()
     text = re.sub(r"\s+", " ", text).strip()
-    audio, sr, tm = k.create_timed(text, voice=voice, speed=speed, lang="en-us")
+    audio, sr, tm = k.create_timed(text, voice=voice, speed=speed, lang=lang)
     assert sr == SR
     groups, cur = [], None
     for x in tm:

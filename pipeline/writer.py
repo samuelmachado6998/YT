@@ -3,16 +3,18 @@ import json
 import random
 from pathlib import Path
 
-from . import research, validate
+from . import lang, research, validate
 from .board import prune
 from .llm import ask
 from .util import ROOT, config, log
 
 QUEUE = ROOT / "data/topics.txt"
 
-VOICE = """You write and direct viral, truthful 3D-animated YouTube Shorts for a worldwide English-speaking audience.
+VOICE = """You write and direct viral, truthful 3D-animated YouTube Shorts for viewers who speak {language}.
 Style: short spoken sentences, second person, concrete numbers, curiosity that builds. No greetings, no channel intro, no "did you know", no cliches, no hype that the facts cannot carry.
-Never invent facts. Never give medical, legal or financial advice. No gore, no self-harm, no dangerous stunts to copy, no politics, no real living people."""
+Never invent facts. Never give medical, legal or financial advice. No gore, no self-harm, no dangerous stunts to copy, no politics, no real living people.
+{style}""".replace("{language}", lang.LANGS[lang.current()]["name"]).replace("{style}", lang.LANGS[lang.current()]["style"])
+LANGUAGE = lang.LANGS[lang.current()]["name"]
 
 
 def queued_topic(db):
@@ -34,14 +36,14 @@ def pick_topic(db, V, forced=None):
     cats = config()["channel"]["categories"]
     if want:
         return ask(f"""The channel owner asked for a video about: {want!r}
-Keep the owner's idea. If it is not in English, translate it. Return JSON:
+Keep the owner's idea. Write every field in English here, for our records and for searching the sources; translate the idea if needed. Return JSON:
 {{"question": "the hook question in English", "category": one of {cats}, "angle": "the most surprising true angle", "queries": ["3 to 5 Wikipedia searches that would verify it"]}}""", VOICE, simple=True) | {"owner_topic": want}
     recent = db.recent_categories()
     pool = [c for c in cats if c not in recent[:4]] or cats
     used = db.used()[-250:]
     for attempt in range(5):
         cat = random.choice(pool)
-        r = ask(f"""Suggest 6 topics in the category {cat!r} for a 40-second animated Short.
+        r = ask(f"""Suggest 6 topics, written in English for our records, in the category {cat!r} for a 40-second animated Short.
 Each must be surprising, checkable on Wikipedia, easy to SHOW with 3D people, organs, planets or simple objects, and different from all of these already used:
 {json.dumps(used, ensure_ascii=False)}
 The film can show ONLY these well, so at least three quarters of the story must play out with them: people ({', '.join(V['characters'])}), organs inside them ({', '.join(V['organs'])}), props ({', '.join(p for p in V['props'] if p not in ('custom', 'text3d'))}), places ({', '.join(V['sets'])}). There are no animals, vehicles, machines or crowds: do not suggest topics about them.
@@ -95,13 +97,13 @@ Angle: {topic.get('angle', '')}
 SOURCES (your only source of facts):
 {pack}
 
-Write the narration, 100 to 140 words in 8 to 11 scenes:
+Write the narration in {LANGUAGE}, 100 to 130 words in 8 to 11 scenes:
 - Scene 1 (3 seconds): the question above, shortened to what a viewer cannot scroll past.
 - Tell ONE story: every scene is a step towards answering that question, in the order things happen. No biography, no list of loose facts, no side stories.
 - Next: set the situation quickly, then escalate step by step, one visual idea per scene.
 - About three quarters in: the most surprising fact, which must be part of the answer.
 - Last scene: a complete, natural sentence that closes the story with its consequence for the viewer. Never an unfinished phrase, never a mention of the question or the video.
-Write all numbers as words. If the sources contradict the angle, follow the sources, but still answer the question.
+Write all numbers, units and symbols as words. If the sources contradict the angle, follow the sources, but still answer the question.
 List every factual claim with an exact quote of 6 to 30 consecutive words copied from the source.
 {notes}
 Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{"narration": "...", "idea": "what we see"}}],
@@ -130,7 +132,7 @@ Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{
 def fact_check(script, src, question):
     """A second, sceptical pass that sees only the narration and the sources."""
     pack = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text']}" for s in src)
-    r = ask(f"""You are a strict fact checker and story editor. Compare the narration with the sources.
+    r = ask(f"""You are a strict fact checker and story editor. Compare the narration, which is in {LANGUAGE}, with the sources, which are in English.
 QUESTION THE VIDEO PROMISES TO ANSWER: {question}
 NARRATION:
 {chr(10).join(f"{i + 1}. {s['narration']}" for i, s in enumerate(script['scenes']))}
@@ -139,7 +141,7 @@ SOURCES:
 {pack}
 
 Report statements that are wrong, exaggerated, or not supported by the sources. Allow what a fair editor allows in a forty-second video for the general public: plain words instead of technical ones, rounding, short background needed to follow the story, and leaving out detail that would not change what the viewer believes. Ignore pure rhetoric, questions and common knowledge.
-Also report a narration that never answers the question, that is mostly about another subject, whose order would confuse a listener, or that has an unfinished or illogical sentence.
+Also report a narration that never answers the question, that is mostly about another subject, whose order would confuse a listener, or that has an unfinished, illogical or ungrammatical sentence, or wording that a native speaker of {LANGUAGE} would never use.
 Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "...", "serious": true}}]}}
 "serious" is true when a viewer would come away believing something false, or could not follow the story; false for matters of wording or completeness. Return an empty list when all is well.""", "You are precise and fair.", temperature=.1)
     return r.get("problems", [])
@@ -160,7 +162,7 @@ fx: {validate.FX}; transitions: {validate.TRANS}; music: {validate.MOODS}; prop 
 EXAMPLE OF THE FORMAT (another topic: never reuse its shots, colours or order)
 {json.dumps(demo['scenes'])}
 
-NOW DIRECT THIS VIDEO. Use the narration exactly as written, one storyboard scene per narration scene.
+NOW DIRECT THIS VIDEO. The narration is in {LANGUAGE}: anchors use its own words, and any text3d is in {LANGUAGE}. Use the narration exactly as written, one storyboard scene per narration scene.
 {json.dumps(script['scenes'], ensure_ascii=False)}
 
 Return JSON: {{"music": "...", "accent": "#ffe13a", "scenes": [...]}}"""

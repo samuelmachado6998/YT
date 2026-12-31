@@ -298,6 +298,20 @@ class Agenda(unittest.TestCase):
         self.assertNotIn("sky", t)
 
 
+class Portuguese(unittest.TestCase):
+    def test_accents_in_anchors_captions_and_topics(self):
+        w = [{"w": x, "t0": i * .3, "t1": i * .3 + .3} for i, x in enumerate("O coração não para.".split())]
+        self.assertAlmostEqual(board.when("@coração+0.1", w, 5), .4)
+        self.assertEqual(compose.caption_groups(w, small=compose.lang.PT_BR["small"])[0][0], "O coração")
+        self.assertIn("coracao", compose.hot_words({"language": "pt-br", "keywords": ["Coração"]}))
+        self.assertLess(db.similarity("O que acontece ao seu corpo no frio extremo?", "O que acontece quando um raio atinge uma pessoa?"), .62)
+
+    def test_description_follows_the_language(self):
+        _, d, _ = main.text({"title": "t", "description": "d", "hashtags": ["coração"], "sources": [{"url": "u"}]}, compose.lang.PT_BR)
+        self.assertIn("Fontes:", d)
+        self.assertIn("#coração", d)
+
+
 class PictureGate(unittest.TestCase):
     """Videos go live unattended, so bad pictures must stop a topic."""
 

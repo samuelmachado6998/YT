@@ -1,9 +1,11 @@
 """Storyboard helpers: load, validate, and turn anchors such as "@stops+0.2" or "50%" into seconds."""
 import json
 import re
+import unicodedata
 
 TIME_KEYS = ("t", "until")
-norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
+plain = lambda s: unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode()   # "Coração" -> "coracao"
+norm = lambda w: re.sub(r"[^a-z0-9]", "", plain(w))
 
 
 class BoardError(ValueError):

@@ -20,6 +20,7 @@ from pathlib import Path
 import soundfile as sf
 
 from . import board as B
+from . import lang
 from .db import DB
 from .util import ROOT, Fatal, config, gh_output, log, save
 
@@ -53,7 +54,7 @@ def scene_cmd(board_path, scene, out, *extra):
 def timed(board, cfg):
     from . import tts
 
-    return B.time_board({**board, "fps": cfg["video"]["fps"]}, lambda t: tts.speak(t, board["voice"], cfg["voice"]["speed"]))
+    return B.time_board({**board, "fps": cfg["video"]["fps"]}, lambda t: tts.speak(t, board["voice"], cfg["voice"]["speed"], lang.of(board)["tts"]))
 
 
 def stills(tb, scenes=None):
@@ -97,7 +98,7 @@ def develop(t, V, cfg):
     if not b:
         keep(t, script=s)
         b = writer.storyboard(t, s, V)
-        b.update(voice=random.choice(cfg["voice"]["names"]), keywords=s.get("keywords", []))
+        b.update(language=lang.current(), voice=random.choice(lang.LANGS[lang.current()]["voices"]), keywords=s.get("keywords", []))
         keep(t, script=s, board=b)
     tb, au = timed(b, cfg)
     if not cfg["video"]["min_seconds"] <= tb["seconds"] <= cfg["video"]["max_seconds"]:
@@ -124,7 +125,7 @@ def plan(topic=None, board_path=None):
     vid = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     if board_path:
         b = B.load(ROOT / board_path)
-        b.setdefault("voice", cfg["voice"]["names"][0])
+        b.setdefault("voice", lang.of(b)["voices"][0])
         meta = dict(topic=b["topic"], category=b.get("category"), title=b["title"], description=b.get("description", b["topic"]), hashtags=b.get("hashtags", ["#shorts"]), sources=b.get("sources", []))
         tb, au = timed(b, cfg)
     else:
@@ -198,14 +199,14 @@ def render(shard):
         list(pool.map(work, split(shards(tb, cfg["shards"])[shard], v.get("workers", 2))))
 
 
-def text(meta, cfg):
+def text(meta, L=lang.EN):
     tags = [t if t.startswith("#") else "#" + t for t in meta["hashtags"]]
     tags = list(dict.fromkeys(["#shorts"] + [re.sub(r"[^#\w]", "", t).lower() for t in tags]))[:6]
     urls = list(dict.fromkeys(s["url"] for s in meta["sources"]))
     d = meta["description"].strip() + "\n\n" + " ".join(tags)
     if urls:
-        d += "\n\nSources:\n" + "\n".join(urls)
-    return meta["title"], d + "\n\n" + cfg["publish"]["footer"], [t[1:] for t in tags]
+        d += f"\n\n{L['sources']}:\n" + "\n".join(urls)
+    return meta["title"], d + "\n\n" + L["footer"], [t[1:] for t in tags]
 
 
 def finish(publish=True):
@@ -226,7 +227,7 @@ def finish(publish=True):
     compose.compose(tb, WORK / "frames", voices, out, seed=int(re.sub(r"\D", "", vid)) % 100000)
     ok, rep = qa.check(out, tb)
     log("quality check:", json.dumps(rep))
-    title, desc, tags = text(tb["meta"], cfg)
+    title, desc, tags = text(tb["meta"], lang.of(tb))
     save(WORK / "video.json", dict(id=vid, title=title, description=desc, tags=tags, quality=rep))
     if not ok:
         raise RuntimeError("quality check failed: " + "; ".join(rep["errors"]))
@@ -238,7 +239,7 @@ def finish(publish=True):
         log("YouTube is not connected yet; the video stays in this run's files")
     else:
         p = cfg["publish"]
-        yt = youtube.upload(out, title, desc, tags, p["privacy"], p["category_id"], p["synthetic_media_label"], p["notify_subscribers"])
+        yt = youtube.upload(out, title, desc, tags, p["privacy"], p["category_id"], p["synthetic_media_label"], p["notify_subscribers"], lang.of(tb)["youtube"])
         log(f"uploaded: https://www.youtube.com/shorts/{yt} ({p['privacy']})")
         if row:
             db.put(vid, status="published" if p["privacy"] == "public" else "uploaded", youtube_id=yt, privacy=p["privacy"])

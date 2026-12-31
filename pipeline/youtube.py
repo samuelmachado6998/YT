@@ -54,11 +54,11 @@ class _Net(RuntimeError):
     pass
 
 
-def upload(path, title, description, tags, privacy="private", category="27", synthetic=False, notify=True):
+def upload(path, title, description, tags, privacy="private", category="27", synthetic=False, notify=True, language="en"):
     """Returns the video id. An interrupted transfer resumes where it stopped, so a retry never creates a second video."""
     path = Path(path)
     size = path.stat().st_size
-    body = {"snippet": dict(title=clean(title, 100), description=clean(description, 4900), tags=tags[:15], categoryId=category, defaultLanguage="en", defaultAudioLanguage="en"),
+    body = {"snippet": dict(title=clean(title, 100), description=clean(description, 4900), tags=tags[:15], categoryId=category, defaultLanguage=language, defaultAudioLanguage=language),
             "status": dict(privacyStatus=privacy, selfDeclaredMadeForKids=False, containsSyntheticMedia=synthetic, embeddable=True)}
     tok = token()
     url = _open(tok, body, size, notify)

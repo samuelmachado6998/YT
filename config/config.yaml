@@ -1,6 +1,6 @@
 # Everything you may want to change lives here.
 channel:
-  language: en
+  language: pt-br          # pt-br or en. Voices, captions, title and description follow it.
   # No "animals" here: the 3D library has people, organs, planets and objects, but no good animal models yet.
   categories: [human body, science, history, historical curiosities, survival, natural phenomena, mysteries, technology, space, hypothetical situations, little-known facts]
 
@@ -20,8 +20,7 @@ video:
   max_seconds: 58
 
 voice:
-  # Kokoro voices. One is picked per video so the channel does not sound cloned.
-  names: [af_heart, am_michael, af_bella, am_fenrir]
+  # One is picked per video so the channel does not sound cloned. The voices of each language are in pipeline/lang.py.
   speed: 1.1
 
 publish:
@@ -32,6 +31,5 @@ publish:
   category_id: "27"        # Education
   # YouTube asks for this label on realistic synthetic scenes. These videos are plainly animated, so it is off.
   synthetic_media_label: false
-  footer: "Animated in 3D with Blender. Narrated by a synthetic voice. For education only, not medical advice."
 
 shards: 20                 # parallel render machines (GitHub Free allows 20 at once)

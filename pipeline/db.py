@@ -5,6 +5,7 @@ import sqlite3
 import time
 from difflib import SequenceMatcher
 
+from .board import plain
 from .util import ROOT
 
 SCHEMA = """
@@ -14,12 +15,12 @@ create table if not exists videos(
   error text, created text not null, updated text not null);
 create table if not exists events(at text, video text, what text);
 """
-STOP = set("a an and are at be by can could did do does for from happen happened happens has have how if in into is it its of on or so than that the their they this to was were what when where which who why will with would you your really actually".split())
+STOP = set("a an and are at be by can could did do does for from happen happened happens has have how if in into is it its of on or so than that the their they o os as um uma de do da dos das em no na nos nas ao se que como quando porque seu sua teu tua voce acontece aconteceria acontecia faz fica com por para sem e ou this to was were what when where which who why will with would you your really actually".split())
 now = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def stems(s):
-    w = [x for x in re.findall(r"[a-z0-9]+", s.lower()) if x not in STOP]
+    w = [x for x in re.findall(r"[a-z0-9]+", plain(s)) if x not in STOP]
     return {re.sub(r"(ing|ed|es|s)$", "", x) if len(x) > 4 else x for x in w}
 
 
