@@ -45,8 +45,10 @@ jobs:
         env:
           CRON: ${{ github.event.schedule }}
         run: |
-          if [ "$CRON" = "17 9 * * *" ] && [ "$(sqlite3 data/curi.sqlite "select count(*) from videos where status='published' and updated > strftime('%Y-%m-%dT%H:%M:%SZ','now','-20 hours')")" != "0" ]; then
-            echo "Yesterday's video went out: nothing to do."
+          # GitHub may start a timed run hours late, so a timed run never repeats a video that already went out.
+          case "$CRON" in "17 9 * * *") H=20 ;; "") H=0 ;; *) H=8 ;; esac
+          if [ "$H" != 0 ] && [ "$(sqlite3 data/curi.sqlite "select count(*) from videos where status='published' and updated > strftime('%Y-%m-%dT%H:%M:%SZ','now','-$H hours')")" != "0" ]; then
+            echo "A video went out in the last $H hours: nothing to do."
           else
             echo "go=1" >> "$GITHUB_OUTPUT"
           fi
