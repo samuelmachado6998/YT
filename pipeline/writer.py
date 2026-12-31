@@ -150,6 +150,16 @@ Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "...", "ser
 GUIDE = (Path(__file__).parent / "director_guide.md").read_text(encoding="utf-8")
 
 
+def who(V):
+    """The cast in words, so that the narration and the clothes fit the person."""
+    from engine.characters import PRESETS
+
+    def one(n):
+        p = PRESETS[n]
+        return f"{n} ({'older ' if p['age'] > .75 else ''}{'man' if p['gender'] > .5 else 'woman'})"
+    return ", ".join(one(n) for n in V["characters"])
+
+
 def storyboard(topic, script, V):
     demo = json.loads((ROOT / "boards/demo_heart.json").read_text())
     base = f"""{GUIDE}
@@ -162,7 +172,7 @@ fx: {validate.FX}; transitions: {validate.TRANS}; music: {validate.MOODS}; prop 
 EXAMPLE OF THE FORMAT (another topic: never reuse its shots, colours or order)
 {json.dumps(demo['scenes'])}
 
-NOW DIRECT THIS VIDEO. The narration is in {LANGUAGE}: anchors use its own words, and any text3d is in {LANGUAGE}. Use the narration exactly as written, one storyboard scene per narration scene.
+NOW DIRECT THIS VIDEO. The narration is in {LANGUAGE}: anchors use its own words, and any text3d is in {LANGUAGE}. Use the narration exactly as written, one storyboard scene per narration scene. Give the lead to one of these people and keep them through the video: {who(V)}.
 {json.dumps(script['scenes'], ensure_ascii=False)}
 
 Return JSON: {{"music": "...", "accent": "#ffe13a", "scenes": [...]}}"""

@@ -50,6 +50,17 @@ class DB:
     def recent_categories(self, n=6):
         return [r[0] for r in self.c.execute("select category from videos where status != 'failed' order by created desc limit ?", (n,))]
 
+    def recent_casts(self, n=4):
+        """Characters seen in each of the last n videos, newest first."""
+        out = []
+        for r in self.c.execute("select board from videos where status not in ('failed', 'rejected') and board is not null order by created desc limit ?", (n,)):
+            try:
+                scenes = json.loads(r["board"]).get("scenes", [])
+            except (ValueError, AttributeError):
+                continue
+            out.append({a.get("character", "adam") for s in scenes for a in s.get("actors", [])})
+        return out
+
     def put(self, id, **k):
         k = {a: json.dumps(b, ensure_ascii=False) if isinstance(b, (dict, list)) else b for a, b in k.items()}
         row = self.c.execute("select 1 from videos where id=?", (id,)).fetchone()

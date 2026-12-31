@@ -10,6 +10,7 @@ import sys
 import time
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -113,6 +114,8 @@ class Stage:
             n = parts["body"].data.materials[0].node_tree
             v = np.interp(self.fr / self.fps, [q["t"] for q in a["pallor"]], [q["to"] for q in a["pallor"]])
             _curve(_action(n, "pallor"), n, 'nodes["pallor"].outputs[0].default_value', 0, self.fr, v.astype(np.float32))
+        # how far the top of this person's skull is above the head bone: heads differ, and the brain has to fit inside
+        ac.head["crown"] = max(v.co.z for v in parts["body"].data.vertices) - ac.head["head"].z
         for x in a.get("xray", []):
             self._xray(ac, parts, x)
         if a.get("ghost"):
@@ -155,14 +158,14 @@ class Stage:
     ORGAN_AT = {"heart": ("spine01", lambda h, H: h["spine01"] + Vector((.012 * H, -.030 * H, .003 * H)), .080),
                 "lungs": ("spine01", lambda h, H: h["spine01"] + Vector((0, .004 * H, .012 * H)), .118),
                 "ribcage": ("spine01", lambda h, H: h["spine01"] + Vector((0, .002 * H, .010 * H)), .128),
-                "brain": ("head", lambda h, H: h["head"] + Vector((0, .000 * H, .066 * H)), .094),
+                "brain": ("head", lambda h, H: h["head"] + Vector((0, -.002 * H, h["crown"] - .0455 * H)), .085),
                 "skull": ("head", lambda h, H: h["head"] + Vector((0, -.004 * H, .060 * H)), .150)}
 
     def _organ_in(self, ac, o):
         pr = Prop({**o, "loc": (0, 0, 0), "rot": (0, 0, 0), "scale": 1, "grounded": True})
         bone, at, k = self.ORGAN_AT[o["type"]]
         pr.bake(self.fps, self.frames)
-        self._bone_parent(pr.root, ac, bone, at(ac.head, ac.H), (0, 0, 0), k * ac.H * o.get("scale", 1))
+        self._bone_parent(pr.root, ac, bone, at(ac.head, ac.H), (0, 0, 0), k * ac.H * (min(o.get("scale", 1), 1.03) if o["type"] == "brain" else o.get("scale", 1)))
         self.props[o.get("id", o["type"])] = pr
         self.beat_times = getattr(pr, "beat_times", None) or self.beat_times
         return pr
@@ -171,7 +174,7 @@ class Stage:
         """A window that opens in the chest or head and shows the organs moving inside."""
         region = x.get("region", "chest")
         bone, at, r = {"chest": ("spine01", ac.head["spine01"] + Vector((.012 * ac.H, -.095 * ac.H, .006 * ac.H)), .105),
-                       "head": ("head", ac.head["head"] + Vector((0, -.008 * ac.H, .137 * ac.H)), .092)}[region]
+                       "head": ("head", ac.head["head"] + Vector((0, 0, ac.head["crown"] + .10 * ac.H)), .142)}[region]
         ctrl = empty("window")
         self._bone_parent(ctrl, ac, bone, at)
         t = self.fr / self.fps
@@ -190,9 +193,40 @@ class Stage:
                 if m.name not in done:
                     done.add(m.name)
                     skin_in_chest = region == "chest" and k == "body"
-                    world_to_window(m, ctrl, x.get("color", "#8fdcff"), 1.05 if skin_in_chest else 1.0, not skin_in_chest and k not in ("hair", "brows", "lashes"))
+                    world_to_window(m, ctrl, x.get("color", "#8fdcff"), 1.05 if skin_in_chest else 1.0, region == "chest" and not skin_in_chest)
+        if region == "head":
+            self._skull_edge(ac, parts["body"], ctrl)
         for o in x.get("organs", [{"type": "heart"}] if region == "chest" else [{"type": "brain"}]):
-            self._organ_in(ac, o)
+            pr = self._organ_in(ac, o)
+            if region == "head" and o["type"] == "brain":   # it rises a little out of the open skull
+                _curve(_action(pr.root, "rise"), pr.root, "delta_location", 2, self.fr, (e * .30).astype(np.float32))
+
+    def _skull_edge(self, ac, body, ctrl):
+        """Bone and the lining under it, just inside the skin, so that the open head has a real edge around the brain."""
+        for nm, inset, col, grow in (("bone", .0045, "#efe3c8", .955), ("lining", .0085, "#a8434a", .935)):
+            ob = body.copy()
+            ob.data = body.data.copy()
+            ob.name = "skull_" + nm
+            self.sc.collection.objects.link(ob)
+            ob.shape_key_clear()
+            me = ob.data
+            co = np.empty(len(me.vertices) * 3, np.float32)
+            no = np.empty_like(co)
+            me.vertices.foreach_get("co", co)
+            me.vertices.foreach_get("normal", no)
+            co, no = co.reshape(-1, 3), no.reshape(-1, 3)
+            low = ac.head["head"].z + ac.head["crown"] - .050 * ac.H
+            me.vertices.foreach_set("co", (co - no * inset * ac.H / 1.75).ravel())
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[v for v, z in zip(list(bm.verts), co[:, 2]) if z < low], context="VERTS")
+            bm.to_mesh(me)
+            bm.free()
+            m = M.simple("skull_" + nm, col, .5 if nm == "bone" else .35, coat=.3, vary=.06)
+            me.materials.clear()
+            me.materials.append(m)
+            world_to_window(m, ctrl, "#ffffff", grow, False)
 
     def _ghost(self, ac, parts, g):
         """Whole-body x-ray with glowing vessels; blood pulses run outwards from the heart."""
@@ -417,7 +451,7 @@ class Stage:
         c.denoising_prefilter, c.denoising_quality = "FAST", "BALANCED"
         c.use_light_tree = False                 # 30% faster here: every scene has only a handful of lights
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 2, 1, 1, 2
-        c.transparent_max_bounces = 24
+        c.transparent_max_bounces = 128
         c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 3
         c.seed = 1

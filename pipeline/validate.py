@@ -17,6 +17,15 @@ def vocabulary():
                 organs=list(props.ORGANS), shapes=["box", "sphere", "cylinder", "cone", "torus", "capsule"])
 
 
+def cast(names, recent, size=4):
+    """The characters a new video may use: those not seen lately, in random order. `recent` = casts of the last videos, newest first."""
+    import random
+
+    age = {n: next((i for i, c in enumerate(recent) if n in c), len(recent)) for n in names}
+    names = random.sample(list(names), len(names))
+    return sorted(names, key=lambda n: -age[n])[:size]
+
+
 def check(b, V, seconds=(28, 58)):
     """List of problems, empty when the storyboard can be built."""
     try:

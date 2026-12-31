@@ -104,8 +104,8 @@ _cache = {}
 
 def organ_mats():
     return dict(muscle=M.organ("m_muscle", "#7d1518", "#b8393a", 7, attr="fat", attr_color="#dcae62"), artery=M.organ("m_artery", "#b3161b", "#d8322f", 12),
-                vein=M.organ("m_vein", "#34508f", "#4e74b8", 12), cortex=M.organ("m_cortex", "#c77c82", "#e0a3a1", 8, attr="sulcus", attr_color="#8a3344"),
-                cerebellum=M.organ("m_cereb", "#b8656c", "#d18b8b", 10), stem=M.organ("m_stem", "#dba7a0", "#ecc6ba", 10),
+                vein=M.organ("m_vein", "#34508f", "#4e74b8", 12), cortex=M.organ("m_cortex", "#cf8787", "#e6b0a8", 7, wet=.55, attr="sulcus", attr_color="#7c2a38"),
+                cerebellum=M.organ("m_cereb", "#b8656c", "#d18b8b", 10, attr="sulcus", attr_color="#8a3f4c"), stem=M.organ("m_stem", "#dba7a0", "#ecc6ba", 10),
                 lung=M.organ("m_lung", "#c9696d", "#e59a96", 10, wet=.5), cartilage=M.simple("m_cart", "#e6ddd0", .4, coat=.4),
                 bone=M.simple("m_bone", "#e6dcc3", .55, sss=.1, bump=(30, .2, 4, .003), vary=.08))
 

@@ -175,31 +175,76 @@ def heart(mats, res=0.014):
     return parts
 
 
-def brain(mats, res=0.0135):
-    """Front is -Y. Unit: about 1 front to back."""
-    g = Grid((-.46, -.60, -.62), (.46, .60, .44), res)
+def folds(shape, res, wave=.078, seed=5, steps=60):
+    """Winding, evenly spaced ridges like the folds of the cortex (Swift-Hohenberg pattern). About -1..1, 0 along the grooves."""
+    from scipy import fft
+
+    k = np.sqrt(sum(np.meshgrid(*[(2 * np.pi * fft.fftfreq(n, res)) ** 2 for n in shape[:2]], (2 * np.pi * fft.rfftfreq(shape[2], res)) ** 2, indexing="ij")))
+    k0 = np.pi / wave           # one ridge every `wave`
+    lin = 1 / (1 + .5 * (((k / k0) ** 2 - 1) ** 2 * 4 - .9))
+    u = np.random.default_rng(seed).normal(0, .3, shape)
+    for _ in range(steps):
+        u = fft.irfftn(fft.rfftn(u - .5 * u ** 3, workers=-1) * lin, s=shape, workers=-1)
+    return (u / (np.abs(u).max() * .8)).astype(np.float32)
+
+
+def _brain_arrays(res=.0095):
+    """Front is -Y. Unit: about 1 front to back. Returns {part: (vertices, faces, groove depth)}."""
+    g = Grid((-.47, -.62, -.64), (.47, .62, .44), res)
     ax = np.abs(g.X)
-    cer = g.ell((0, -.02, .05), (.40, .53, .36))
-    tl = np.sqrt(((ax - .27) / .125) ** 2 + ((g.Y + .10) / .30) ** 2 + ((g.Z + .13) / .13) ** 2)
-    tl = (tl - 1) * .12
-    flat = -(g.Z + .16)
-    d = smin(smax(cer, flat, .07), tl, .05)
-    d = np.maximum(d, -(ax - .012 - .012 * np.clip((g.Z + .1) / .3, 0, 1)))  # longitudinal fissure
-    n = g.noise(11.5, 11) + .55 * g.noise(6, 5)
-    m = np.where(g.X > 0, n, n[::-1, :, :] * .8 + .2 * n)
-    sulci = np.exp(-(m / .26) ** 2)
-    d = d + .034 * sulci - .012
-    sylv = np.abs(g.Z + .03 - .28 * (g.Y + .1)) + np.maximum(0, np.abs(g.Y + .10) - .26)
-    d = d + .035 * np.exp(-(sylv / .02) ** 2) * (ax > .26)
+    front = np.clip((-g.Y - .05) / .5, 0, 1)
+    cer = np.sqrt((ax / (.405 - .075 * front ** 1.5)) ** 2 + ((g.Y + .01) / .535) ** 2 + ((g.Z - .02) / np.where(g.Z > .02, .385, .30)) ** 2)
+    cer = (cer - 1) * .36
+    cer = smax(cer, -(g.Z + .135 + .05 * front), .06)                         # flat underside
+    pole = np.sqrt(((ax - .215) / .115) ** 2 + ((g.Y + .075) / .285) ** 2 + ((g.Z + .165) / .105) ** 2)
+    d = smin(cer, (pole - 1) * .11, .035)                                       # temporal lobes, tucked under the side
+    syl = np.abs(g.Z + .075 - .33 * (g.Y + .28)) + np.maximum(0, np.abs(g.Y + .09) - .24) * .8
+    lat = np.clip((ax - .24) / .08, 0, 1)
+    cut = np.exp(-(syl / .016) ** 2) * lat                                      # Sylvian fissure
+    cen = np.abs(g.Y - .02 + .28 * (g.Z - .2) + .018 * np.sin(g.Z * 26)) + np.maximum(0, .07 - g.Z) * 2
+    u = folds(d.shape, res)
+    gro = np.maximum(np.exp(-(u / .24) ** 2), .95 * np.exp(-(cen / .012) ** 2))
+    round_ = 1 - np.abs(u) ** .8
+    d = d + .026 * gro + .012 * round_ - .010 + .034 * cut
+    d = np.maximum(d, -(ax - .007 - .010 * np.clip((g.Z - .05) / .3, 0, 1)))    # gap between the hemispheres
+    out = {}
+
+    def keep(name, f, depth=None):
+        v, t, _, _ = measure.marching_cubes(f, 0.0)
+        a = np.zeros(len(v), np.float32) if depth is None else depth[tuple(np.clip(v.round().astype(int), 0, np.array(f.shape) - 1).T)]
+        out[name] = ((v * res + g.lo).astype(np.float32), t[:, ::-1].astype(np.int32), a.astype(np.float32))
+
+    keep("cortex", d, np.clip(np.maximum(gro, cut), 0, 1))
+    c1 = np.sqrt(((ax - .15) / .195) ** 2 + ((g.Y - .325) / .165) ** 2 + ((g.Z + .255) / .125) ** 2)
+    leaf = np.sin((g.Z + .7 * (g.Y - .33) ** 2 + .15 * ax) * 300)
+    keep("cerebellum", (c1 - 1) * .13 + .005 * leaf, np.clip(leaf, 0, 1))
+    st = smin(g.tube(spline([(0, .02, -.10), (0, .07, -.27), (0, .12, -.42), (0, .13, -.62)], 10), .078, .042), g.ell((0, .045, -.27), (.10, .095, .09)), .03)
+    keep("stem", st)
+    return out
+
+
+def brain(mats):
+    """The shape is computed once and kept in assets/brain.npz (delete the file to rebuild it)."""
+    from pathlib import Path
+
+    f = Path(__file__).resolve().parent.parent / "assets/brain.npz"
+    if f.exists():
+        z = np.load(f)
+        arr = {n: (z[n + "_v"].astype(np.float32), z[n + "_f"], z[n + "_a"].astype(np.float32)) for n in ("cortex", "cerebellum", "stem")}
+    else:
+        arr = _brain_arrays()
+        np.savez_compressed(f, **{f"{n}_{k}": x for n, (v, t, a) in arr.items() for k, x in (("v", v.astype(np.float16)), ("f", t), ("a", a.astype(np.float16)))})
     parts = {}
-    parts["cortex"], v = g.mesh(d, "brain_cortex", mats["cortex"])
-    idx = np.clip(((v - g.lo) / g.res).round().astype(int), 0, np.array(d.shape) - 1)
-    attr(parts["cortex"], "sulcus", np.clip(sulci[tuple(idx.T)], 0, 1) * .85)
-    c1 = np.sqrt(((ax - .14) / .19) ** 2 + ((g.Y - .30) / .17) ** 2 + ((g.Z + .27) / .13) ** 2)
-    cb = (c1 - 1) * .13 + .008 * np.sin((g.Z + .6 * (g.Y - .3) ** 2) * 190)
-    parts["cerebellum"], _ = g.mesh(cb, "brain_cerebellum", mats["cerebellum"])
-    st = smin(g.tube(spline([(0, .02, -.10), (0, .07, -.27), (0, .12, -.42), (0, .13, -.60)], 10), .082, .046), g.ell((0, .045, -.27), (.105, .10, .095)), .03)
-    parts["stem"], _ = g.mesh(st, "brain_stem", mats["stem"])
+    for n, (v, t, a) in arr.items():
+        me = bpy.data.meshes.new("brain_" + n)
+        me.from_pydata(v, [], t)
+        me.polygons.foreach_set("use_smooth", np.ones(len(t), bool))
+        me.materials.append(mats[n])
+        me.update()
+        ob = parts[n] = bpy.data.objects.new("brain_" + n, me)
+        bpy.context.scene.collection.objects.link(ob)
+        attr(ob, "sulcus", a * .9)
+        ob.modifiers.new("soft", "SMOOTH").iterations = 2
     return parts
 
 

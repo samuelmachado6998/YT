@@ -95,7 +95,9 @@ def develop(t, V, cfg):
     s = done.get("script") or writer.write_script(t)
     log("title:", s["title"])
     b = done.get("board")
-    if not b:
+    if b:   # an unfinished video keeps the people it already has
+        V = {**V, "characters": sorted({*V.get("characters", []), *(a.get("character", "adam") for x in b["scenes"] for a in x.get("actors", []))})}
+    else:
         keep(t, script=s)
         b = writer.storyboard(t, s, V)
         b.update(language=lang.current(), voice=random.choice(lang.LANGS[lang.current()]["voices"]), keywords=s.get("keywords", []))
@@ -133,6 +135,7 @@ def plan(topic=None, board_path=None):
         from . import validate, writer
 
         V = validate.vocabulary()
+        V["characters"] = validate.cast(V["characters"], db.recent_casts())   # other faces than in the last videos
         for attempt in range(4):
             t = draft(topic) or writer.pick_topic(db, V, topic)
             log("topic:", t["question"], "|", t.get("category"))
