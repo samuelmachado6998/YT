@@ -7,7 +7,7 @@ channel:
 llm:
   # Tried in order. All of these have a free tier in the Gemini API (checked December 2026).
   # Each model has its own daily allowance, so a longer list lasts longer.
-  models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash, gemini-3.6-flash]
+  models: [gemini-helium, gemini-3.8-flash, gemini-3.6-flash, gemini-4-hydrogen]   # hydrogen last: it often takes minutes to answer
   # Used only to suggest and sort topics when the ones above are busy. Too weak to write or direct.
   helpers: [gemini-3.5-flash-lite]
 
