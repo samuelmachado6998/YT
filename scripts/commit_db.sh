@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add -A data
+python -m pipeline.agenda || echo "The video list was not updated."
+git add -A data VIDEOS.md
 git diff --cached --quiet && { echo "Register unchanged."; exit 0; }
 git commit -qm "$1"
 for i in 1 2 3 4 5; do

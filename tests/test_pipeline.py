@@ -286,6 +286,18 @@ class FactCheckEnds(unittest.TestCase):
             self.run_with(True)
 
 
+class Agenda(unittest.TestCase):
+    def test_lists_only_what_is_still_to_come(self):
+        from datetime import datetime, timezone
+        from pipeline import agenda
+        d = db.DB(":memory:")
+        d.put("1", status="published", topic="Why is the sky blue?", title="Blue", youtube_id="abc")
+        t = agenda.page(d, ["Why is the sky blue?", "How does a virus get inside your cells?"], datetime(2026, 12, 31, 12, tzinfo=timezone.utc))
+        self.assertIn("1. How does a virus get inside your cells? (quinta, 31/12)", t)
+        self.assertIn("[Blue](https://www.youtube.com/shorts/abc)", t)
+        self.assertNotIn("sky", t)
+
+
 class PictureGate(unittest.TestCase):
     """Videos go live unattended, so bad pictures must stop a topic."""
 
