@@ -530,7 +530,14 @@ def _custom(c, parts=()):
     return r
 
 
-BUILDERS = {"syringe": _syringe, "tree": _tree, "pyramid": _pyramid, "sword": _sword, "shield": _shield, "roman_helmet": _roman_helmet, "virus": _virus,
+def _bubble(c):
+    r = empty("bubble")
+    shape("sphere", (1, 1, 1), mat=M.simple("bubble", c or "#bfe6ff", .02, 0, coat=.3, alpha=.12), parent=r)
+    shape("sphere", (.2, .2, .2), (-.2, -.3, .25), mat=M.simple("bubble_shine", "#ffffff", .05, 0, coat=.3, emit=.3), parent=r)
+    return r
+
+
+BUILDERS = {"bubble": _bubble, "syringe": _syringe, "tree": _tree, "pyramid": _pyramid, "sword": _sword, "shield": _shield, "roman_helmet": _roman_helmet, "virus": _virus,
             "bacteria": _bacteria, "dna": _dna, "neuron": _neuron, "clock": _clock, "thermometer": _thermometer, "lightning": _lightning, "rocket": _rocket,
             "column": _column, "bed": _bed, "monitor": _monitor, "campfire": _campfire, "arrow": _arrow, "text3d": _text, "red_cell": _red_cell, "stethoscope": _stethoscope, "custom": _custom}
 ORGANS = ("heart", "brain", "lungs", "ribcage", "skull")

@@ -103,7 +103,8 @@ def skin(name, tone="#d9a583", lip="#b5675c", blush="#c4684f"):
     pale = N("ShaderNodeValue")
     pale.name = "pallor"
     pale.outputs[0].default_value = 0.0
-    c = mix(pale.outputs[0], c, rgba("#c9c3c4"))
+    g = .2126 * t[0] + .7152 * t[1] + .0722 * t[2]   # ashen version of the person's own tone, never another skin colour
+    c = mix(pale.outputs[0], c, tuple(min(1, 1.22 * (.3 * x + .7 * g)) for x in t[:3]) + (1,))
     L(c, p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.48
     p.inputs["Specular IOR Level"].default_value = 0.45
