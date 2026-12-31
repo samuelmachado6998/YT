@@ -93,79 +93,231 @@
    ]
   },
   "board": {
-   "music": "dark",
-   "accent": "#00d2ff",
+   "music": "space",
+   "accent": "#ffe13a",
    "scenes": [
     {
-     "id": "hook",
+     "id": "airlock_step",
      "narration": "What happens if you step into space without a spacesuit?",
-     "description": "Adam floats helplessly in the vacuum of deep space, gasping as shock sets in.",
+     "description": "Kofi floats weightlessly out through a glowing open airlock into the starry blackness of space without a suit.",
      "set": {
       "type": "space",
-      "color": "#030712"
+      "color": "#040814"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "loc": [
+        0,
+        0,
+        0
+       ],
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 0,
        "poses": [
         {
          "t": 0,
          "pose": "float"
         },
         {
-         "t": "@space",
-         "pose": "cover_ears",
-         "dur": 0.5
+         "t": "@without",
+         "pose": "arms_up",
+         "dur": 0.7
         }
        ],
        "expressions": [
         {
          "t": 0,
-         "name": "shocked"
+         "name": "curious"
         },
         {
          "t": "@space",
-         "name": "scared",
-         "dur": 0.3
+         "name": "shocked",
+         "dur": 0.25
         }
        ],
-       "jolts": [
+       "looks": [
         {
-         "t": "@space",
-         "power": 0.6
+         "t": 0,
+         "yaw": 0,
+         "pitch": 0
+        },
+        {
+         "t": "@without",
+         "yaw": -14,
+         "pitch": 10
         }
        ]
       }
      ],
      "props": [
       {
-       "id": "earth",
-       "type": "earth",
+       "id": "airlock",
+       "type": "custom",
        "loc": [
-        2.2,
-        4.5,
-        0.8
-       ],
-       "scale": 1.4,
-       "rot": [
         0,
-        0,
-        15
+        1.4,
+        0
        ],
-       "anim": [
+       "grounded": true,
+       "parts": [
         {
-         "do": "spin",
-         "speed": 5
+         "shape": "box",
+         "size": [
+          0.25,
+          0.35,
+          2.2
+         ],
+         "loc": [
+          -0.85,
+          0,
+          1.1
+         ],
+         "color": "#475569",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.25,
+          0.35,
+          2.2
+         ],
+         "loc": [
+          0.85,
+          0,
+          1.1
+         ],
+         "color": "#475569",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          2.0,
+          0.38,
+          0.28
+         ],
+         "loc": [
+          0,
+          0,
+          2.25
+         ],
+         "color": "#334155",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          2.0,
+          0.4,
+          0.14
+         ],
+         "loc": [
+          0,
+          0,
+          0.07
+         ],
+         "color": "#334155",
+         "metal": 0.8,
+         "rough": 0.4
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.06,
+          0.08,
+          1.95
+         ],
+         "loc": [
+          -0.71,
+          -0.15,
+          1.1
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.06,
+          0.08,
+          1.95
+         ],
+         "loc": [
+          0.71,
+          -0.15,
+          1.1
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          1.48,
+          0.08,
+          0.06
+         ],
+         "loc": [
+          0,
+          -0.15,
+          2.09
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.55,
+          0.12,
+          1.95
+         ],
+         "loc": [
+          -1.12,
+          -0.25,
+          1.1
+         ],
+         "rot": [
+          0,
+          0,
+          -25
+         ],
+         "color": "#64748b",
+         "metal": 0.7,
+         "rough": 0.35
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.45,
+          0.14,
+          0.12
+         ],
+         "loc": [
+          -1.12,
+          -0.26,
+          1.6
+         ],
+         "rot": [
+          0,
+          0,
+          -25
+         ],
+         "color": "#f59e0b",
+         "glow": 0.3
         }
        ]
       }
@@ -173,71 +325,82 @@
      "camera": [
       {
        "t": 0,
-       "target": "adam.head",
-       "dist": 1.25,
-       "az": -15,
-       "el": 10,
-       "orbit": 15,
-       "push": 0.08
+       "target": "kofi.chest",
+       "dist": 1.75,
+       "az": -14,
+       "el": 4,
+       "orbit": 10,
+       "push": 0.06,
+       "offset": [
+        0,
+        0,
+        0.05
+       ]
       },
       {
        "t": "@space",
        "cut": false,
-       "dur": 0.65,
-       "target": "adam.chest",
-       "dist": 2.8,
-       "az": 20,
-       "orbit": -12,
+       "dur": 0.7,
+       "target": "kofi.hips",
+       "dist": 3.4,
+       "az": 14,
        "el": -4,
-       "push": 0.05
+       "orbit": 14,
+       "push": -0.05
       }
      ],
      "sfx": [
       {
-       "t": 0.05,
-       "name": "gasp"
-      },
-      {
-       "t": 0.4,
+       "t": 0.0,
        "name": "whoosh"
       },
       {
+       "t": 0.15,
+       "name": "wind",
+       "until": "@without",
+       "gain": 0.45
+      },
+      {
        "t": "@space",
-       "name": "rumble"
+       "name": "gasp"
+      },
+      {
+       "t": "@spacesuit",
+       "name": "boom"
       }
      ],
      "transition": "whip"
     },
     {
-     "id": "explode_myth",
+     "id": "skin_intact",
      "narration": "You will not explode, because human skin is tough enough to hold you together.",
-     "description": "Adam withstands the vacuum pressure; his skin holds firmly intact.",
+     "description": "Close view of Kofi resisting outward vacuum forces as pressure arrows push out and fade away while his skin holds firm.",
      "set": {
-      "type": "dark",
-      "color": "#111827"
+      "type": "studio",
+      "color": "#1b5e8a"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 12,
        "poses": [
         {
          "t": 0,
-         "pose": "stand"
+         "pose": "float"
         },
         {
-         "t": "@explode",
-         "pose": "hands_on_hips",
-         "dur": 0.4
+         "t": "@tough",
+         "pose": "present",
+         "dur": 0.6
         }
        ],
        "expressions": [
@@ -248,13 +411,80 @@
         {
          "t": "@tough",
          "name": "determined",
-         "dur": 0.4
+         "dur": 0.35
         }
        ],
-       "jolts": [
+       "shakes": [
         {
-         "t": "@explode",
-         "power": 0.9
+         "t": 0,
+         "until": "@tough",
+         "power": 0.55
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "id": "arrow_l",
+       "type": "arrow",
+       "loc": [
+        -0.36,
+        -0.05,
+        1.2
+       ],
+       "rot": [
+        0,
+        0,
+        180
+       ],
+       "scale": 0.35,
+       "color": "#ff5a36",
+       "anim": [
+        {
+         "do": "move",
+         "t": 0.1,
+         "dur": 0.7,
+         "to": [
+          -0.55,
+          -0.05,
+          1.2
+         ]
+        },
+        {
+         "do": "vanish",
+         "t": "@tough"
+        }
+       ]
+      },
+      {
+       "id": "arrow_r",
+       "type": "arrow",
+       "loc": [
+        0.36,
+        -0.05,
+        1.2
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": 0.35,
+       "color": "#ff5a36",
+       "anim": [
+        {
+         "do": "move",
+         "t": 0.1,
+         "dur": 0.7,
+         "to": [
+          0.55,
+          -0.05,
+          1.2
+         ]
+        },
+        {
+         "do": "vanish",
+         "t": "@tough"
         }
        ]
       }
@@ -262,61 +492,71 @@
      "camera": [
       {
        "t": 0,
-       "target": "adam.chest",
-       "dist": 2.2,
-       "az": 12,
-       "el": 6,
-       "orbit": -14,
-       "push": 0.08
+       "target": "kofi.chest",
+       "dist": 1.5,
+       "az": 18,
+       "el": 5,
+       "orbit": -16,
+       "push": 0.08,
+       "offset": [
+        0,
+        0,
+        0.04
+       ]
       },
       {
        "t": "@tough",
        "cut": false,
-       "dur": 0.6,
-       "target": "adam.hips",
-       "dist": 3.6,
-       "az": -16,
-       "el": 2,
+       "dur": 0.55,
+       "target": "kofi.chest",
+       "dist": 1.9,
+       "az": -10,
+       "el": 0,
+       "orbit": 10,
        "push": 0.05
       }
      ],
      "sfx": [
       {
+       "t": 0.05,
+       "name": "riser"
+      },
+      {
        "t": "@explode",
-       "name": "boom"
+       "name": "impact"
       },
       {
        "t": "@tough",
-       "name": "clang"
+       "name": "ding"
       },
       {
-       "t": 2.2,
+       "t": "@together",
        "name": "whoosh"
       }
      ],
      "transition": "zoom"
     },
     {
-     "id": "lungs_rupture",
+     "id": "lung_rupture",
      "narration": "But if you hold your breath, your expanding lungs will rupture.",
-     "description": "An x-ray view reveals Adam's trapped air expanding violently in his lungs.",
+     "description": "Chest x-ray of Kofi clutching his torso as trapped air inflates his lungs until they flash red and rupture.",
      "set": {
-      "type": "studio",
-      "color": "#4a0e17"
+      "type": "dark",
+      "color": "#0b1a33"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 0,
        "poses": [
         {
          "t": 0,
@@ -324,14 +564,25 @@
         },
         {
          "t": "@rupture",
-         "pose": "buckle",
-         "dur": 0.4
+         "pose": "hold_front",
+         "dur": 0.45
         }
        ],
        "expressions": [
         {
          "t": 0,
-         "name": "pain"
+         "name": "worried"
+        },
+        {
+         "t": "@expanding",
+         "name": "pain",
+         "dur": 0.3
+        }
+       ],
+       "jolts": [
+        {
+         "t": "@rupture",
+         "power": 1.1
         }
        ],
        "xray": [
@@ -341,23 +592,47 @@
          "organs": [
           {
            "type": "lungs",
-           "scale": 1.1,
            "anim": [
             {
-             "do": "scale",
-             "t": "@expanding-0.2",
-             "dur": 0.8,
-             "to": 1.5
+             "do": "breathe",
+             "t": 0,
+             "rate": 20
             },
             {
-             "do": "stop",
-             "t": "@rupture"
+             "do": "scale",
+             "t": "@expanding",
+             "dur": 0.8,
+             "to": 1.55
+            },
+            {
+             "do": "glow",
+             "t": "@expanding",
+             "dur": 0.5,
+             "to": 0.75
+            },
+            {
+             "do": "fade_color",
+             "t": "@rupture",
+             "dur": 0.35,
+             "to": 0.75,
+             "color": "#ff3b30"
             },
             {
              "do": "shake",
              "t": "@rupture",
-             "dur": 0.4,
-             "power": 1.5
+             "dur": 0.6,
+             "power": 1.4
+            }
+           ]
+          },
+          {
+           "type": "heart",
+           "scale": 1.1,
+           "anim": [
+            {
+             "do": "beat",
+             "t": 0,
+             "bpm": 115
             }
            ]
           }
@@ -369,105 +644,134 @@
      "camera": [
       {
        "t": 0,
-       "target": "adam.chest",
-       "dist": 1.5,
-       "az": -10,
+       "target": "kofi.chest",
+       "dist": 1.05,
+       "az": -16,
        "el": 4,
-       "orbit": 18,
+       "orbit": 14,
        "push": 0.1
       },
       {
        "t": "@rupture-0.1",
        "cut": false,
-       "dur": 0.5,
-       "target": "adam.chest",
-       "dist": 1.0,
+       "dur": 0.45,
+       "target": "kofi.chest",
+       "dist": 1.55,
        "az": 10,
-       "el": 2,
-       "push": 0.12,
+       "el": -2,
+       "orbit": 10,
+       "push": 0.08,
        "shakes": [
         {
          "t": "@rupture",
-         "power": 1.4
+         "power": 1.3
         }
        ]
       }
      ],
      "sfx": [
       {
-       "t": 0.1,
+       "t": 0.05,
        "name": "gasp"
       },
       {
-       "t": "@expanding",
+       "t": "@breath",
        "name": "riser"
       },
       {
        "t": "@rupture",
+       "name": "boom"
+      },
+      {
+       "t": "@rupture+0.12",
        "name": "impact"
+      }
+     ],
+     "fx": [
+      {
+       "t": "@rupture",
+       "type": "flash"
       }
      ],
      "transition": "flash"
     },
     {
-     "id": "boiling_point",
      "narration": "Without air pressure, the boiling point of water drops below your normal body temperature.",
-     "description": "A floating thermometer plunge meter highlights the sudden drop in boiling point.",
      "set": {
-      "type": "dark",
-      "color": "#0c1a24"
+      "type": "studio",
+      "color": "#156e6a"
      },
      "props": [
       {
-       "id": "thermo",
+       "id": "thermometer",
        "type": "thermometer",
        "loc": [
-        -0.35,
+        -0.22,
         0,
-        1.25
+        1.12
        ],
-       "rot": [
-        0,
-        0,
-        0
-       ],
-       "scale": 0.75,
+       "scale": 0.8,
        "anim": [
         {
          "do": "level",
-         "t": "@drops",
-         "dur": 1.2,
-         "to": 0.2
+         "t": 0,
+         "dur": 0.4,
+         "to": 0.72
+        },
+        {
+         "do": "glow",
+         "t": "@below",
+         "dur": 0.5,
+         "to": 0.55
         }
        ]
       },
       {
-       "id": "h2o",
+       "id": "water_drop",
        "type": "water",
        "loc": [
-        0.45,
-        0,
-        1.3
+        0.2,
+        0.05,
+        1.35
        ],
-       "rot": [
-        0,
-        20,
-        0
-       ],
-       "scale": 0.55,
+       "scale": 0.46,
        "anim": [
         {
-         "do": "shake",
-         "t": "@drops",
-         "dur": 1.5,
-         "power": 0.8
+         "do": "pulse",
+         "t": "@boiling",
+         "bpm": 180
         },
         {
-         "do": "spin",
-         "t": "@drops",
-         "speed": 120
+         "do": "shake",
+         "t": "@boiling",
+         "dur": 2.2,
+         "power": 0.9
+        },
+        {
+         "do": "glow",
+         "t": "@boiling",
+         "dur": 0.6,
+         "to": 0.5
         }
        ]
+      },
+      {
+       "id": "temp_label",
+       "type": "text3d",
+       "loc": [
+        -0.22,
+        0,
+        1.92
+       ],
+       "scale": 0.25,
+       "color": "#ffffff",
+       "anim": [
+        {
+         "do": "appear",
+         "t": 0.2
+        }
+       ],
+       "text": "37C"
       }
      ],
      "camera": [
@@ -476,147 +780,350 @@
        "target": [
         0,
         0,
-        1.25
+        1.3
        ],
-       "dist": 2.1,
-       "az": 0,
+       "dist": 2.5,
+       "az": -4,
        "el": 4,
-       "orbit": 15,
-       "push": 0.06
+       "orbit": 8,
+       "push": 0.04
       },
       {
        "t": "@drops",
        "cut": false,
-       "dur": 0.8,
+       "dur": 0.6,
        "target": [
-        0.1,
         0,
-        1.25
+        0,
+        1.3
        ],
-       "dist": 1.6,
-       "az": -18,
-       "el": 6,
-       "push": 0.08
+       "dist": 2.3,
+       "az": 4,
+       "el": 2,
+       "orbit": -6,
+       "push": 0.04
       }
-     ],
-     "sfx": [
-      {
-       "t": 0.1,
-       "name": "whoosh"
-      },
-      {
-       "t": "@drops",
-       "name": "powerdown"
-      },
-      {
-       "t": "@temperature",
-       "name": "sparkle"
-      }
-     ],
-     "transition": "whip"
+     ]
     },
     {
-     "id": "boiling_moisture",
-     "captions": "top",
+     "id": "vapor_bubbles",
      "narration": "Moisture on your tongue and eyes immediately begins to boil into vapor bubbles.",
-     "description": "Vapor bubbles quickly form around Adam's mouth and eyes as fluids flash-evaporate.",
+     "description": "Close-up of Kofi's face as tiny translucent vapor bubbles form and rise from the moisture on his eyes and mouth.",
      "set": {
-      "type": "studio",
-      "color": "#0f2b48"
+      "type": "dark",
+      "color": "#22143d"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 0,
        "poses": [
         {
          "t": 0,
-         "pose": "hold_head"
+         "pose": "stand"
+        },
+        {
+         "t": "@immediately",
+         "pose": "hold_head",
+         "dur": 0.7
         }
        ],
        "expressions": [
         {
          "t": 0,
-         "name": "scared"
+         "name": "worried"
         },
         {
          "t": "@boil",
-         "name": "dizzy",
-         "dur": 0.4
+         "name": "pain",
+         "dur": 0.35
+        }
+       ],
+       "looks": [
+        {
+         "t": 0,
+         "yaw": -8,
+         "pitch": 4
+        },
+        {
+         "t": "@boil",
+         "yaw": 6,
+         "pitch": -6
         }
        ]
       }
      ],
      "props": [
       {
-       "id": "b1",
-       "type": "bubble",
+       "id": "bubble1",
+       "type": "custom",
        "loc": [
-        0.08,
-        -0.4,
-        1.55
+        -0.04,
+        -0.15,
+        1.58
        ],
-       "scale": 0.06,
+       "scale": 0.03,
        "anim": [
         {
          "do": "appear",
          "t": "@immediately"
         },
         {
-         "do": "pulse",
-         "t": "@boil",
-         "bpm": 240
+         "do": "move",
+         "t": "@immediately",
+         "dur": 1.2,
+         "to": [
+          -0.07,
+          -0.22,
+          1.78
+         ]
+        },
+        {
+         "do": "scale",
+         "t": "@immediately",
+         "dur": 1.2,
+         "to": 1.1
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
         }
        ]
       },
       {
-       "id": "b2",
-       "type": "bubble",
+       "id": "bubble2",
+       "type": "custom",
        "loc": [
-        -0.06,
-        -0.42,
+        0.04,
+        -0.15,
+        1.58
+       ],
+       "scale": 0.03,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@immediately+0.15"
+        },
+        {
+         "do": "move",
+         "t": "@immediately+0.15",
+         "dur": 1.2,
+         "to": [
+          0.08,
+          -0.22,
+          1.8
+         ]
+        },
+        {
+         "do": "scale",
+         "t": "@immediately+0.15",
+         "dur": 1.2,
+         "to": 1.1
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
+        }
+       ]
+      },
+      {
+       "id": "bubble3",
+       "type": "custom",
+       "loc": [
+        0.0,
+        -0.16,
         1.48
        ],
-       "scale": 0.08,
+       "scale": 0.035,
        "anim": [
         {
          "do": "appear",
-         "t": "@immediately+0.1"
+         "t": "@boil"
         },
         {
-         "do": "pulse",
+         "do": "move",
          "t": "@boil",
-         "bpm": 200
+         "dur": 1.1,
+         "to": [
+          -0.03,
+          -0.26,
+          1.7
+         ]
+        },
+        {
+         "do": "scale",
+         "t": "@boil",
+         "dur": 1.1,
+         "to": 1.1
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
         }
        ]
       },
       {
-       "id": "b3",
-       "type": "bubble",
+       "id": "bubble4",
+       "type": "custom",
        "loc": [
         0.02,
-        -0.38,
-        1.62
+        -0.16,
+        1.47
        ],
-       "scale": 0.05,
+       "scale": 0.03,
        "anim": [
         {
          "do": "appear",
-         "t": "@immediately+0.2"
+         "t": "@bubbles"
         },
         {
-         "do": "pulse",
-         "t": "@boil",
-         "bpm": 280
+         "do": "move",
+         "t": "@bubbles",
+         "dur": 1.0,
+         "to": [
+          0.06,
+          -0.24,
+          1.68
+         ]
+        },
+        {
+         "do": "scale",
+         "t": "@bubbles",
+         "dur": 1.0,
+         "to": 1.1
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
         }
        ]
       }
@@ -624,16 +1131,32 @@
      "camera": [
       {
        "t": 0,
-       "target": "adam.head",
-       "dist": 0.9,
-       "az": -10,
+       "target": "kofi.head",
+       "dist": 0.92,
+       "az": -18,
        "el": 4,
        "orbit": 14,
        "push": 0.08,
        "offset": [
         0,
         0,
-        -0.05
+        -0.02
+       ]
+      },
+      {
+       "t": "@boil",
+       "cut": false,
+       "dur": 0.5,
+       "target": "kofi.head",
+       "dist": 0.85,
+       "az": 12,
+       "el": 0,
+       "orbit": 12,
+       "push": 0.06,
+       "offset": [
+        0,
+        0,
+        -0.02
        ]
       }
      ],
@@ -644,36 +1167,42 @@
       },
       {
        "t": "@boil",
-       "name": "splash"
+       "name": "sparkle",
+       "until": "100%",
+       "gain": 0.6
       },
       {
        "t": "@bubbles",
-       "name": "whoosh"
+       "name": "pop"
+      },
+      {
+       "t": "@eyes",
+       "name": "gasp"
       }
      ],
      "transition": "zoom"
     },
     {
-     "id": "soft_tissue_swelling",
+     "id": "body_swells",
      "narration": "Steam expands your soft tissue, swelling your body up to twice its normal size.",
-     "description": "Adam's silhouette swells as trapped steam expands inside his muscular tissue.",
+     "description": "Full-body view of Kofi floating in space above Earth as glowing internal steam pressure swells his body volume.",
      "set": {
       "type": "space",
-      "color": "#020617"
+      "color": "#091326"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 15,
        "poses": [
         {
          "t": 0,
@@ -682,96 +1211,265 @@
         {
          "t": "@swelling",
          "pose": "arms_up",
-         "dur": 0.8
+         "dur": 1.1
         }
        ],
        "expressions": [
         {
          "t": 0,
          "name": "pain"
+        },
+        {
+         "t": "@twice",
+         "name": "dizzy",
+         "dur": 0.5
         }
        ],
-       "jolts": [
+       "shakes": [
         {
-         "t": "@swelling",
-         "power": 0.7
+         "t": "@expands",
+         "until": "100%",
+         "power": 0.45
+        }
+       ],
+       "ghost": {
+        "flow": [
+         {
+          "t": 0,
+          "to": 0.4
+         },
+         {
+          "t": "@swelling",
+          "to": 1.3
+         }
+        ],
+        "organs": [
+         {
+          "type": "lungs",
+          "anim": [
+           {
+            "do": "glow",
+            "t": 0,
+            "to": 0.6
+           }
+          ]
+         },
+         {
+          "type": "heart",
+          "anim": [
+           {
+            "do": "beat",
+            "bpm": 125
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "props": [
+      {
+       "id": "earth_bg",
+       "type": "earth",
+       "loc": [
+        1.35,
+        1.8,
+        1.85
+       ],
+       "scale": 1.0,
+       "anim": [
+        {
+         "do": "spin",
+         "speed": 6
         }
        ]
+      },
+      {
+       "id": "twice_label",
+       "type": "text3d",
+       "loc": [
+        -0.75,
+        0,
+        1.45
+       ],
+       "scale": 0.35,
+       "color": "#ffe13a",
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@twice"
+        },
+        {
+         "do": "scale",
+         "t": "@twice",
+         "dur": 0.4,
+         "to": 0.52
+        }
+       ],
+       "text": "2x"
       }
      ],
      "camera": [
       {
        "t": 0,
-       "target": "adam.chest",
-       "dist": 3.4,
+       "target": "kofi.chest",
+       "dist": 2.3,
        "az": 20,
-       "el": 8,
-       "orbit": -25,
-       "push": 0.12
+       "el": -6,
+       "orbit": -18,
+       "push": -0.15
       },
       {
        "t": "@swelling",
        "cut": false,
        "dur": 0.9,
-       "target": "adam.chest",
-       "dist": 2.2,
-       "az": -5,
-       "el": 2,
-       "push": 0.08
+       "target": "kofi.hips",
+       "dist": 3.6,
+       "az": -12,
+       "el": 8,
+       "orbit": -14,
+       "push": 0.05
       }
      ],
      "sfx": [
       {
-       "t": 0.1,
+       "t": 0.0,
        "name": "riser"
       },
       {
        "t": "@swelling",
-       "name": "rumble"
+       "name": "whoosh"
       },
       {
-       "t": "@size",
-       "name": "boom"
+       "t": "@twice",
+       "name": "rumble",
+       "until": "100%",
+       "gain": 0.4
+      },
+      {
+       "t": 0.5,
+       "name": "heartbeat"
       }
      ],
      "transition": "whip"
     },
     {
-     "id": "deoxygenated_blood",
+     "id": "lose_consciousness",
+     "captions": "top",
      "narration": "As your blood is starved of oxygen, you lose consciousness in just a few seconds.",
-     "description": "Blood flow inside an artery slows down rapidly and darkens as oxygen runs dry.",
+     "description": "Close-up of Kofi's head with an x-ray brain fading to oxygen-starved blue as his eyes close and awareness fades.",
      "set": {
-      "type": "vessel",
-      "speed": [
-       [
-        0,
-        1.4
-       ],
-       [
-        1.2,
-        0.4
-       ],
-       [
-        2.8,
-        0.02
-       ]
-      ],
-      "cells": 65
+      "type": "studio",
+      "color": "#1a2854"
      },
+     "actors": [
+      {
+       "id": "kofi",
+       "character": "kofi",
+       "facing": 0,
+       "top": [
+        "longsleeve",
+        "#e2e8f0"
+       ],
+       "bottom": [
+        "jeans",
+        "#273549"
+       ],
+       "poses": [
+        {
+         "t": 0,
+         "pose": "float"
+        },
+        {
+         "t": "@consciousness",
+         "pose": "sway",
+         "dur": 1.2
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "dizzy"
+        },
+        {
+         "t": "@consciousness",
+         "name": "asleep",
+         "dur": 0.7
+        }
+       ],
+       "pallor": [
+        {
+         "t": 0,
+         "to": 0.1
+        },
+        {
+         "t": "@seconds",
+         "to": 0.45
+        }
+       ],
+       "xray": [
+        {
+         "region": "head",
+         "t": 0,
+         "organs": [
+          {
+           "type": "brain",
+           "anim": [
+            {
+             "do": "glow",
+             "t": 0,
+             "to": 0.45
+            },
+            {
+             "do": "glow",
+             "t": "@starved",
+             "dur": 1.0,
+             "to": 0.05
+            },
+            {
+             "do": "fade_color",
+             "t": "@starved",
+             "dur": 1.2,
+             "to": 0.85,
+             "color": "#264e86"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
      "camera": [
       {
        "t": 0,
-       "target": [
+       "target": "kofi.head",
+       "dist": 0.9,
+       "az": -30,
+       "el": 8,
+       "orbit": 24,
+       "push": 0.08,
+       "offset": [
         0,
-        6,
-        0
-       ],
-       "dist": 8.0,
-       "az": 0,
-       "el": 0,
-       "orbit": 4,
+        0,
+        0.05
+       ]
+      },
+      {
+       "t": "@consciousness",
+       "cut": false,
+       "dur": 0.8,
+       "target": "kofi.head",
+       "dist": 1.25,
+       "az": 6,
+       "el": 2,
+       "orbit": 12,
        "push": 0.06,
-       "lens": 26
+       "offset": [
+        0,
+        0,
+        0.05
+       ]
       }
      ],
      "sfx": [
@@ -780,192 +1478,281 @@
        "name": "whoosh"
       },
       {
-       "t": "@starved",
-       "name": "powerdown"
+       "t": 0.1,
+       "name": "ringing",
+       "until": "100%",
+       "gain": 0.22
       },
       {
        "t": "@consciousness",
-       "name": "flatline",
-       "until": "100%",
-       "gain": 0.25
+       "name": "powerdown"
       }
      ],
      "fx": [
       {
        "t": "@starved",
-       "type": "darken",
+       "type": "tunnel",
        "until": "100%",
-       "to": 0.5
+       "to": 0.95
       }
      ],
      "transition": "cut"
     },
     {
-     "id": "paralysis_sets_in",
+     "id": "circulatory_failure",
      "narration": "Within thirty seconds, circulatory failure and paralysis set in.",
-     "description": "Adam falls completely unconscious as his heart stops beating entirely.",
+     "description": "The heart flutters and stops as vapor bubbles form around it and the ECG line goes completely flat.",
      "set": {
       "type": "dark",
-      "color": "#1e1b4b"
+      "color": "#290d1e"
      },
-     "actors": [
-      {
-       "id": "adam",
-       "character": "adam",
-       "top": [
-        "tshirt",
-        "#2c3e50"
-       ],
-       "bottom": [
-        "jeans",
-        "#1a252f"
-       ],
-       "facing": 30,
-       "poses": [
-        {
-         "t": 0,
-         "pose": "sway"
-        },
-        {
-         "t": "@paralysis",
-         "pose": "lying",
-         "dur": 0.8
-        }
-       ],
-       "expressions": [
-        {
-         "t": 0,
-         "name": "asleep"
-        }
-       ],
-       "pallor": [
-        {
-         "t": 0,
-         "to": 0.3
-        },
-        {
-         "t": "@paralysis",
-         "to": 0.75
-        }
-       ]
-      }
-     ],
      "props": [
       {
-       "id": "h_paralysis",
+       "id": "heart",
        "type": "heart",
        "loc": [
-        -0.5,
         0,
-        1.1
+        0,
+        1.15
        ],
-       "scale": 0.55,
+       "scale": 0.6,
        "rot": [
         0,
         0,
-        0
+        6
        ],
        "anim": [
+        {
+         "do": "beat",
+         "t": 0,
+         "bpm": 55
+        },
+        {
+         "do": "flutter",
+         "t": "@failure",
+         "dur": 0.6
+        },
         {
          "do": "stop",
          "t": "@paralysis"
         },
         {
          "do": "fade_color",
-         "t": "@paralysis",
-         "dur": 1.0,
-         "to": 0.6
+         "t": "@failure",
+         "dur": 1.4,
+         "to": 0.65,
+         "color": "#455a7a"
         }
        ]
       },
       {
+       "id": "ecg_line",
        "type": "ecg",
        "loc": [
-        -0.5,
-        -0.2,
-        1.7
+        0,
+        -0.1,
+        1.88
        ],
-       "width": 1.1,
-       "height": 0.18,
-       "color": "#ff4d4d"
+       "width": 1.25,
+       "height": 0.2,
+       "color": "#7dd3fc"
+      },
+      {
+       "id": "vapor1",
+       "type": "custom",
+       "loc": [
+        -0.14,
+        -0.22,
+        1.22
+       ],
+       "scale": 0.07,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@failure"
+        },
+        {
+         "do": "pulse",
+         "t": "@failure",
+         "bpm": 140
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
+        }
+       ]
+      },
+      {
+       "id": "vapor2",
+       "type": "custom",
+       "loc": [
+        0.12,
+        -0.22,
+        1.08
+       ],
+       "scale": 0.06,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@failure+0.2"
+        },
+        {
+         "do": "pulse",
+         "t": "@failure+0.2",
+         "bpm": 140
+        }
+       ],
+       "parts": [
+        {
+         "shape": "sphere",
+         "size": [
+          1,
+          1,
+          1
+         ],
+         "loc": [
+          0,
+          0,
+          0
+         ],
+         "color": "#bfe6ff",
+         "rough": 0.02,
+         "alpha": 0.12
+        },
+        {
+         "shape": "sphere",
+         "size": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "loc": [
+          -0.2,
+          -0.3,
+          0.25
+         ],
+         "color": "#ffffff",
+         "rough": 0.05,
+         "glow": 0.3
+        }
+       ]
       }
      ],
      "camera": [
       {
        "t": 0,
-       "target": "adam.chest",
-       "dist": 2.2,
-       "az": 25,
-       "el": 15,
-       "orbit": -10,
-       "push": 0.1
+       "target": "heart",
+       "dist": 2.35,
+       "az": 14,
+       "el": 4,
+       "orbit": -18,
+       "push": 0.1,
+       "offset": [
+        0,
+        0,
+        0.2
+       ]
       },
       {
        "t": "@paralysis",
        "cut": false,
        "dur": 0.7,
-       "target": "adam.head",
-       "dist": 1.4,
-       "az": -15,
-       "el": 30,
-       "push": 0.06
+       "target": "heart",
+       "dist": 1.95,
+       "az": -10,
+       "el": 2,
+       "orbit": -12,
+       "push": 0.08,
+       "offset": [
+        0,
+        0,
+        0.22
+       ]
       }
      ],
      "sfx": [
       {
-       "t": 0.1,
+       "t": 0.08,
        "name": "heartbeat"
       },
       {
        "t": "@failure",
-       "name": "flatline",
-       "until": "100%",
-       "gain": 0.4
+       "name": "impact"
       },
       {
        "t": "@paralysis",
-       "name": "ringing",
+       "name": "flatline",
        "until": "100%",
-       "gain": 0.2
+       "gain": 0.35
       }
      ],
      "transition": "flash"
     },
     {
-     "id": "airlock_rescue_loop",
+     "id": "airlock_rescue",
      "narration": "Unless an airlock repressurizes you within ninety seconds, death becomes unavoidable.",
-     "description": "Pressure surges back inside an airlock as oxygen floods in, returning framing to the start to loop.",
+     "description": "A timer ticks toward ninety seconds beside Kofi floating limp in front of the glowing airlock, ending in the opening framing.",
      "set": {
-      "type": "room",
-      "color": "#334155"
+      "type": "space",
+      "color": "#040814"
      },
      "actors": [
       {
-       "id": "adam",
-       "character": "adam",
+       "id": "kofi",
+       "character": "kofi",
+       "loc": [
+        0,
+        0,
+        0
+       ],
+       "facing": 0,
        "top": [
-        "tshirt",
-        "#2c3e50"
+        "longsleeve",
+        "#e2e8f0"
        ],
        "bottom": [
         "jeans",
-        "#1a252f"
+        "#273549"
        ],
-       "facing": 0,
        "poses": [
         {
          "t": 0,
-         "pose": "lying"
+         "pose": "float"
         },
         {
          "t": "@repressurizes",
-         "pose": "prop_up",
-         "dur": 0.6
-        },
-        {
-         "t": "@unavoidable-0.3",
-         "pose": "float",
-         "dur": 0.5
+         "pose": "sway",
+         "dur": 0.9
         }
        ],
        "expressions": [
@@ -974,74 +1761,288 @@
          "name": "asleep"
         },
         {
-         "t": "@repressurizes",
-         "name": "scared",
-         "dur": 0.2
-        },
-        {
-         "t": "@unavoidable",
-         "name": "shocked",
-         "dur": 0.3
+         "t": "@ninety",
+         "name": "tired",
+         "dur": 0.5
         }
        ],
        "pallor": [
         {
          "t": 0,
-         "to": 0.75
+         "to": 0.45
         },
         {
          "t": "@repressurizes",
-         "to": 0.0
+         "to": 0.2
         }
        ]
+      }
+     ],
+     "props": [
+      {
+       "id": "airlock",
+       "type": "custom",
+       "loc": [
+        0,
+        1.4,
+        0
+       ],
+       "grounded": true,
+       "parts": [
+        {
+         "shape": "box",
+         "size": [
+          0.25,
+          0.35,
+          2.2
+         ],
+         "loc": [
+          -0.85,
+          0,
+          1.1
+         ],
+         "color": "#475569",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.25,
+          0.35,
+          2.2
+         ],
+         "loc": [
+          0.85,
+          0,
+          1.1
+         ],
+         "color": "#475569",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          2.0,
+          0.38,
+          0.28
+         ],
+         "loc": [
+          0,
+          0,
+          2.25
+         ],
+         "color": "#334155",
+         "metal": 0.8,
+         "rough": 0.3
+        },
+        {
+         "shape": "box",
+         "size": [
+          2.0,
+          0.4,
+          0.14
+         ],
+         "loc": [
+          0,
+          0,
+          0.07
+         ],
+         "color": "#334155",
+         "metal": 0.8,
+         "rough": 0.4
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.06,
+          0.08,
+          1.95
+         ],
+         "loc": [
+          -0.71,
+          -0.15,
+          1.1
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.06,
+          0.08,
+          1.95
+         ],
+         "loc": [
+          0.71,
+          -0.15,
+          1.1
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          1.48,
+          0.08,
+          0.06
+         ],
+         "loc": [
+          0,
+          -0.15,
+          2.09
+         ],
+         "color": "#38bdf8",
+         "glow": 0.9
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.55,
+          0.12,
+          1.95
+         ],
+         "loc": [
+          -1.12,
+          -0.25,
+          1.1
+         ],
+         "rot": [
+          0,
+          0,
+          -25
+         ],
+         "color": "#64748b",
+         "metal": 0.7,
+         "rough": 0.35
+        },
+        {
+         "shape": "box",
+         "size": [
+          0.45,
+          0.14,
+          0.12
+         ],
+         "loc": [
+          -1.12,
+          -0.26,
+          1.6
+         ],
+         "rot": [
+          0,
+          0,
+          -25
+         ],
+         "color": "#f59e0b",
+         "glow": 0.3
+        }
+       ],
+       "anim": [
+        {
+         "do": "glow",
+         "t": "@repressurizes",
+         "dur": 0.6,
+         "to": 0.85
+        }
+       ]
+      },
+      {
+       "id": "timer_clock",
+       "type": "clock",
+       "loc": [
+        -0.5,
+        0.3,
+        2.1
+       ],
+       "scale": 0.42,
+       "anim": [
+        {
+         "do": "spin",
+         "speed": 24
+        },
+        {
+         "do": "vanish",
+         "t": "@unavoidable-0.3"
+        }
+       ]
+      },
+      {
+       "id": "timer_text",
+       "type": "text3d",
+       "loc": [
+        0.42,
+        0.3,
+        2.1
+       ],
+       "scale": 0.28,
+       "color": "#ffe13a",
+       "anim": [
+        {
+         "do": "appear",
+         "t": 0.1
+        },
+        {
+         "do": "vanish",
+         "t": "@unavoidable-0.3"
+        }
+       ],
+       "text": "90s"
       }
      ],
      "camera": [
       {
        "t": 0,
-       "target": "adam.chest",
-       "dist": 2.4,
-       "az": -20,
-       "el": 25,
-       "orbit": 15,
+       "target": "kofi.hips",
+       "dist": 3.4,
+       "az": 20,
+       "el": -2,
+       "orbit": -16,
        "push": 0.08
       },
       {
-       "t": "@unavoidable-0.35",
+       "t": "@ninety",
        "cut": false,
-       "dur": 0.7,
-       "target": "adam.head",
-       "dist": 1.25,
-       "az": -15,
-       "el": 10,
+       "dur": 1.1,
+       "target": "kofi.chest",
+       "dist": 1.75,
+       "az": -14,
+       "el": 4,
        "orbit": 0,
-       "push": 0
+       "push": 0.0,
+       "offset": [
+        0,
+        0,
+        0.05
+       ]
       }
      ],
      "sfx": [
       {
-       "t": "@repressurizes",
-       "name": "wind"
+       "t": 0.1,
+       "name": "tick",
+       "until": "@ninety",
+       "gain": 0.55
       },
       {
-       "t": "@repressurizes+0.2",
-       "name": "gasp"
+       "t": "@repressurizes",
+       "name": "whoosh"
+      },
+      {
+       "t": "@ninety",
+       "name": "clang"
       },
       {
        "t": "@unavoidable",
        "name": "boom"
       }
      ],
-     "fx": [
-      {
-       "t": "@repressurizes",
-       "type": "flash"
-      }
-     ],
      "transition": "cut"
     }
    ],
-   "voice": "af_bella",
+   "voice": "am_fenrir",
    "keywords": [
     "spacesuit",
     "boiling",
@@ -1049,6 +2050,7 @@
     "paralysis",
     "repressurizes"
    ]
-  }
+  },
+  "approved": true
  }
 }

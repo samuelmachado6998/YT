@@ -299,6 +299,7 @@ class PictureGate(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d, mock.patch.object(main, "DRAFT", Path(d) / "draft.json"):
                 main.develop({"question": "q"}, {}, util.config())
                 self.assertEqual(main.draft(None)["done"]["script"]["title"], "t")
+                self.assertIn("board", main.draft(None)["done"])
                 with mock.patch.object(writer, "write_script", side_effect=AssertionError), mock.patch.object(writer, "storyboard", side_effect=AssertionError), \
                         mock.patch.object(writer, "review", return_value=(board, [], [])):
                     main.develop(main.draft(None), {}, util.config())   # goes on without asking the writer again

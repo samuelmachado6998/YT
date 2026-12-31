@@ -93,9 +93,9 @@ def develop(t, V, cfg):
     done = t.get("done", {})   # work saved by an attempt that ran out of allowance
     s = done.get("script") or writer.write_script(t)
     log("title:", s["title"])
-    keep(t, script=s)
     b = done.get("board")
     if not b:
+        keep(t, script=s)
         b = writer.storyboard(t, s, V)
         b.update(voice=random.choice(cfg["voice"]["names"]), keywords=s.get("keywords", []))
         keep(t, script=s, board=b)
@@ -104,7 +104,7 @@ def develop(t, V, cfg):
         raise RuntimeError(f"narration lasts {tb['seconds']:.0f}s, outside the allowed range")
     # Nobody watches the video before it goes live, so the pictures must pass here or the topic is dropped.
     show = None
-    for turn in range(3):
+    for turn in range(0 if done.get("approved") else 3):   # approved: the pictures already passed, by eye or in an earlier attempt
         b2, changed, defects = writer.review(b, V, stills(tb, show))
         log(f"picture review {turn + 1}: {len(defects)} defects")
         if not defects:
@@ -115,6 +115,7 @@ def develop(t, V, cfg):
             break
         b, show = b2, changed
         tb, au = timed(b, cfg)
+        keep(t, script=s, board=b)
     return b, tb, au, s
 
 
