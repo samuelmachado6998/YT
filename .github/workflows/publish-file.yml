@@ -25,6 +25,9 @@ on:
         description: "Tell YouTube that it was made with AI"
         type: boolean
         default: true
+      key:
+        description: "Only for an encrypted file: its key"
+        required: false
 
 permissions:
   contents: write

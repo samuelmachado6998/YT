@@ -323,8 +323,17 @@ class FinishedVideo(unittest.TestCase):
                 with self.assertRaisesRegex(util.Fatal, "not vertical.*no sound"):
                     pf.publish("https://x/b.mp4", "Outro", "d", [], "public")
                 self.assertEqual(up.call_count, 1)
+                locked = d / "c.enc"
+                fresh = make("c.mp4", "90x160", "-f", "lavfi", "-i", "sine=f=900:d=4")
+                subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:k1", "-in", str(fresh), "-out", str(locked)], check=True)
+                src[0] = locked
+                with self.assertRaises(util.Fatal):
+                    pf.publish("https://x/c", "Outro", "d", [], "private", key="wrong")
+                pf.publish("https://x/c", "Outro", "d", [], "private", key="k1")
+                self.assertEqual(up.call_count, 2)
                 page = agenda.page(db.DB(":memory:"), [], datetime(2027, 1, 1, tzinfo=timezone.utc), pf.entries())
                 self.assertIn("[Chiclete](https://www.youtube.com/shorts/xyz)", page)
+                self.assertNotIn("Outro", page)
 
 
 class Portuguese(unittest.TestCase):

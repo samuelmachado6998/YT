@@ -41,6 +41,22 @@ def download(url, out):
             f.write(b)
 
 
+def unlock(f, key):
+    """The repository is public, so a video that must stay private travels encrypted (openssl enc -aes-256-cbc -pbkdf2)."""
+    out = f.with_suffix(".open")
+    r = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "env:VIDEO_KEY", "-in", str(f), "-out", str(out)],
+                       env={**os.environ, "VIDEO_KEY": key}, capture_output=True)
+    if r.returncode:
+        raise Fatal("the key does not open this file")
+    out.replace(f)
+
+
+def event_key():
+    """Read from the event file, not from an env line of the workflow, because GitHub prints those in the public log."""
+    p = os.environ.get("GITHUB_EVENT_PATH")
+    return ((json.loads(Path(p).read_text(encoding="utf-8")).get("inputs") or {}).get("key") or "").strip() if p else ""
+
+
 def problems(probe):
     """What would stop this file from being a proper Short."""
     v = next((s for s in probe.get("streams", []) if s["codec_type"] == "video"), None)
@@ -56,7 +72,7 @@ def problems(probe):
     return bad
 
 
-def publish(url, title, description, tags, privacy, synthetic=True):
+def publish(url, title, description, tags, privacy, synthetic=True, key=""):
     if privacy not in ("public", "unlisted", "private"):
         raise Fatal(f"unknown privacy: {privacy}")
     if not title.strip():
@@ -64,6 +80,8 @@ def publish(url, title, description, tags, privacy, synthetic=True):
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "video.mp4"
         download(url, f)
+        if key:
+            unlock(f, key)
         sha = hashlib.sha256(f.read_bytes()).hexdigest()
         old = next((e for e in entries() if e["sha256"] == sha), None)
         if old:
@@ -84,6 +102,6 @@ if __name__ == "__main__":
     e = os.environ
     try:
         publish(e["VIDEO_URL"].strip(), e["TITLE"], e.get("DESCRIPTION", "").replace("\\n", "\n"), [t.strip(" #") for t in e.get("TAGS", "").split(",") if t.strip(" #")],
-                e.get("PRIVACY", "private"), e.get("SYNTHETIC", "true") != "false")
+                e.get("PRIVACY", "private"), e.get("SYNTHETIC", "true") != "false", event_key())
     except Fatal as x:
         sys.exit(f"ERROR: {x}")
