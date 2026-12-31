@@ -298,6 +298,44 @@ class Agenda(unittest.TestCase):
         self.assertNotIn("sky", t)
 
 
+class FinishedVideo(unittest.TestCase):
+    def test_checks_upload_and_refuses_a_repeat(self):
+        import subprocess
+        from datetime import datetime, timezone
+        from pipeline import agenda, publish_file as pf
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+
+            def make(name, size, *extra):
+                subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=red:s={size}:d=4", *extra, "-shortest", str(d / name)], check=True)
+                return d / name
+
+            good, wide = make("a.mp4", "90x160", "-f", "lavfi", "-i", "sine=d=4"), make("b.mp4", "160x90")
+            src = [good]
+            copy_file = lambda url, out: Path(out).write_bytes(src[0].read_bytes())
+            with mock.patch.object(pf, "LIST", d / "external.json"), mock.patch.object(pf, "download", copy_file), \
+                    mock.patch.object(pf.youtube, "upload", return_value="xyz") as up:
+                self.assertEqual(pf.publish("https://x/a.mp4", "Chiclete", "d", ["shorts"], "public"), "xyz")
+                self.assertEqual(up.call_args.args[4:7], ("public", "27", True))
+                with self.assertRaisesRegex(util.Fatal, "already on the channel"):
+                    pf.publish("https://x/a.mp4", "Chiclete", "d", [], "public")
+                src[0] = wide
+                with self.assertRaisesRegex(util.Fatal, "not vertical.*no sound"):
+                    pf.publish("https://x/b.mp4", "Outro", "d", [], "public")
+                self.assertEqual(up.call_count, 1)
+                locked = d / "c.enc"
+                fresh = make("c.mp4", "90x160", "-f", "lavfi", "-i", "sine=f=900:d=4")
+                subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:k1", "-in", str(fresh), "-out", str(locked)], check=True)
+                src[0] = locked
+                with self.assertRaises(util.Fatal):
+                    pf.publish("https://x/c", "Outro", "d", [], "private", key="wrong")
+                pf.publish("https://x/c", "Outro", "d", [], "private", key="k1")
+                self.assertEqual(up.call_count, 2)
+                page = agenda.page(db.DB(":memory:"), [], datetime(2027, 1, 1, tzinfo=timezone.utc), pf.entries())
+                self.assertIn("[Chiclete](https://www.youtube.com/shorts/xyz)", page)
+                self.assertNotIn("Outro", page)
+
+
 class Portuguese(unittest.TestCase):
     def test_accents_in_anchors_captions_and_topics(self):
         w = [{"w": x, "t0": i * .3, "t1": i * .3 + .3} for i, x in enumerate("O coração não para.".split())]

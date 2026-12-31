@@ -1,0 +1,76 @@
+name: Publish a finished video
+
+# Sends a video made elsewhere (for example in DaVinci AI) to the channel. Started by hand only; the daily video is not affected.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Direct https address of the MP4"
+        required: true
+      title:
+        description: "Title"
+        required: true
+      description:
+        description: "Description (\\n starts a new line)"
+        required: false
+      tags:
+        description: "Tags, separated by commas"
+        required: false
+      privacy:
+        description: "Who can see it"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+      synthetic:
+        description: "Tell YouTube that it was made with AI"
+        type: boolean
+        default: true
+      key:
+        description: "Only for an encrypted file: its key"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-file
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          pip install -q pyyaml requests
+          command -v ffprobe || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+      - name: Check and upload
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          TAGS: ${{ inputs.tags }}
+          PRIVACY: ${{ inputs.privacy }}
+          SYNTHETIC: ${{ inputs.synthetic }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python -m pipeline.publish_file
+      - name: Note the video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/external.json
+          git commit -qm "Published a finished video"
+          for i in 1 2 3 4 5; do
+            git push -q && exit 0
+            sleep $((i * 4))
+            git pull -q --rebase
+          done
+          exit 1
