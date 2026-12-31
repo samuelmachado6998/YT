@@ -2,7 +2,6 @@
 
 ## Próximos
 
-- **A ser feito agora:** Why does your heart race when you are scared?
 1. What happens when lightning strikes a person? (sexta, 01/01)
 2. What if the Earth suddenly stopped spinning? (sábado, 02/01)
 3. What does extreme cold do to the human body? (domingo, 03/01)
@@ -14,4 +13,6 @@ Para mudar a ordem ou juntar temas, [edita a lista](../../edit/main/data/topics.
 
 ## Publicados
 
+- 31/12: [Por que o medo faz seu coração disparar?](https://www.youtube.com/shorts/dKaYZQ9pRz4)
+- 31/12: [Engoliu chiclete? Olha o que acontece 😳](https://www.youtube.com/shorts/zD-O4qxuA6g)
 - 31/12: [What Happens to an Unprotected Body in Space?](https://www.youtube.com/shorts/XmpXjnRDAzs)
