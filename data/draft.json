@@ -91,6 +91,964 @@
     "paralysis",
     "repressurizes"
    ]
+  },
+  "board": {
+   "music": "dark",
+   "accent": "#00d2ff",
+   "scenes": [
+    {
+     "id": "hook",
+     "narration": "What happens if you step into space without a spacesuit?",
+     "description": "Adam floats helplessly in the vacuum of deep space, gasping as shock sets in.",
+     "set": {
+      "type": "space",
+      "color": "#030712"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 0,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "float"
+        },
+        {
+         "t": "@space",
+         "pose": "cover_ears",
+         "dur": 0.5
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "shocked"
+        },
+        {
+         "t": "@space",
+         "name": "scared",
+         "dur": 0.3
+        }
+       ],
+       "jolts": [
+        {
+         "t": "@space",
+         "power": 0.6
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "id": "earth",
+       "type": "earth",
+       "loc": [
+        2.2,
+        4.5,
+        0.8
+       ],
+       "scale": 1.4,
+       "rot": [
+        0,
+        0,
+        15
+       ],
+       "anim": [
+        {
+         "do": "spin",
+         "speed": 5
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.head",
+       "dist": 1.25,
+       "az": -15,
+       "el": 10,
+       "orbit": 15,
+       "push": 0.08
+      },
+      {
+       "t": "@space",
+       "cut": false,
+       "dur": 0.65,
+       "target": "adam.chest",
+       "dist": 2.8,
+       "az": 20,
+       "orbit": -12,
+       "el": -4,
+       "push": 0.05
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.05,
+       "name": "gasp"
+      },
+      {
+       "t": 0.4,
+       "name": "whoosh"
+      },
+      {
+       "t": "@space",
+       "name": "rumble"
+      }
+     ],
+     "transition": "whip"
+    },
+    {
+     "id": "explode_myth",
+     "narration": "You will not explode, because human skin is tough enough to hold you together.",
+     "description": "Adam withstands the vacuum pressure; his skin holds firmly intact.",
+     "set": {
+      "type": "dark",
+      "color": "#111827"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 12,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "stand"
+        },
+        {
+         "t": "@explode",
+         "pose": "hands_on_hips",
+         "dur": 0.4
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "worried"
+        },
+        {
+         "t": "@tough",
+         "name": "determined",
+         "dur": 0.4
+        }
+       ],
+       "jolts": [
+        {
+         "t": "@explode",
+         "power": 0.9
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.chest",
+       "dist": 2.2,
+       "az": 12,
+       "el": 6,
+       "orbit": -14,
+       "push": 0.08
+      },
+      {
+       "t": "@tough",
+       "cut": false,
+       "dur": 0.6,
+       "target": "adam.hips",
+       "dist": 3.6,
+       "az": -16,
+       "el": 2,
+       "push": 0.05
+      }
+     ],
+     "sfx": [
+      {
+       "t": "@explode",
+       "name": "boom"
+      },
+      {
+       "t": "@tough",
+       "name": "clang"
+      },
+      {
+       "t": 2.2,
+       "name": "whoosh"
+      }
+     ],
+     "transition": "zoom"
+    },
+    {
+     "id": "lungs_rupture",
+     "narration": "But if you hold your breath, your expanding lungs will rupture.",
+     "description": "An x-ray view reveals Adam's trapped air expanding violently in his lungs.",
+     "set": {
+      "type": "studio",
+      "color": "#4a0e17"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 0,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "clutch_chest"
+        },
+        {
+         "t": "@rupture",
+         "pose": "buckle",
+         "dur": 0.4
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "pain"
+        }
+       ],
+       "xray": [
+        {
+         "region": "chest",
+         "t": 0,
+         "organs": [
+          {
+           "type": "lungs",
+           "scale": 1.1,
+           "anim": [
+            {
+             "do": "scale",
+             "t": "@expanding-0.2",
+             "dur": 0.8,
+             "to": 1.5
+            },
+            {
+             "do": "stop",
+             "t": "@rupture"
+            },
+            {
+             "do": "shake",
+             "t": "@rupture",
+             "dur": 0.4,
+             "power": 1.5
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.chest",
+       "dist": 1.5,
+       "az": -10,
+       "el": 4,
+       "orbit": 18,
+       "push": 0.1
+      },
+      {
+       "t": "@rupture-0.1",
+       "cut": false,
+       "dur": 0.5,
+       "target": "adam.chest",
+       "dist": 1.0,
+       "az": 10,
+       "el": 2,
+       "push": 0.12,
+       "shakes": [
+        {
+         "t": "@rupture",
+         "power": 1.4
+        }
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.1,
+       "name": "gasp"
+      },
+      {
+       "t": "@expanding",
+       "name": "riser"
+      },
+      {
+       "t": "@rupture",
+       "name": "impact"
+      }
+     ],
+     "transition": "flash"
+    },
+    {
+     "id": "boiling_point",
+     "narration": "Without air pressure, the boiling point of water drops below your normal body temperature.",
+     "description": "A floating thermometer plunge meter highlights the sudden drop in boiling point.",
+     "set": {
+      "type": "dark",
+      "color": "#0c1a24"
+     },
+     "props": [
+      {
+       "id": "thermo",
+       "type": "thermometer",
+       "loc": [
+        -0.35,
+        0,
+        1.25
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": 0.75,
+       "anim": [
+        {
+         "do": "level",
+         "t": "@drops",
+         "dur": 1.2,
+         "to": 0.2
+        }
+       ]
+      },
+      {
+       "id": "h2o",
+       "type": "water",
+       "loc": [
+        0.45,
+        0,
+        1.3
+       ],
+       "rot": [
+        0,
+        20,
+        0
+       ],
+       "scale": 0.55,
+       "anim": [
+        {
+         "do": "shake",
+         "t": "@drops",
+         "dur": 1.5,
+         "power": 0.8
+        },
+        {
+         "do": "spin",
+         "t": "@drops",
+         "speed": 120
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": [
+        0,
+        0,
+        1.25
+       ],
+       "dist": 2.1,
+       "az": 0,
+       "el": 4,
+       "orbit": 15,
+       "push": 0.06
+      },
+      {
+       "t": "@drops",
+       "cut": false,
+       "dur": 0.8,
+       "target": [
+        0.1,
+        0,
+        1.25
+       ],
+       "dist": 1.6,
+       "az": -18,
+       "el": 6,
+       "push": 0.08
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.1,
+       "name": "whoosh"
+      },
+      {
+       "t": "@drops",
+       "name": "powerdown"
+      },
+      {
+       "t": "@temperature",
+       "name": "sparkle"
+      }
+     ],
+     "transition": "whip"
+    },
+    {
+     "id": "boiling_moisture",
+     "captions": "top",
+     "narration": "Moisture on your tongue and eyes immediately begins to boil into vapor bubbles.",
+     "description": "Vapor bubbles quickly form around Adam's mouth and eyes as fluids flash-evaporate.",
+     "set": {
+      "type": "studio",
+      "color": "#0f2b48"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 0,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "hold_head"
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "scared"
+        },
+        {
+         "t": "@boil",
+         "name": "dizzy",
+         "dur": 0.4
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "id": "b1",
+       "type": "bubble",
+       "loc": [
+        0.08,
+        -0.4,
+        1.55
+       ],
+       "scale": 0.06,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@immediately"
+        },
+        {
+         "do": "pulse",
+         "t": "@boil",
+         "bpm": 240
+        }
+       ]
+      },
+      {
+       "id": "b2",
+       "type": "bubble",
+       "loc": [
+        -0.06,
+        -0.42,
+        1.48
+       ],
+       "scale": 0.08,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@immediately+0.1"
+        },
+        {
+         "do": "pulse",
+         "t": "@boil",
+         "bpm": 200
+        }
+       ]
+      },
+      {
+       "id": "b3",
+       "type": "bubble",
+       "loc": [
+        0.02,
+        -0.38,
+        1.62
+       ],
+       "scale": 0.05,
+       "anim": [
+        {
+         "do": "appear",
+         "t": "@immediately+0.2"
+        },
+        {
+         "do": "pulse",
+         "t": "@boil",
+         "bpm": 280
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.head",
+       "dist": 0.9,
+       "az": -10,
+       "el": 4,
+       "orbit": 14,
+       "push": 0.08,
+       "offset": [
+        0,
+        0,
+        -0.05
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "t": "@immediately",
+       "name": "pop"
+      },
+      {
+       "t": "@boil",
+       "name": "splash"
+      },
+      {
+       "t": "@bubbles",
+       "name": "whoosh"
+      }
+     ],
+     "transition": "zoom"
+    },
+    {
+     "id": "soft_tissue_swelling",
+     "narration": "Steam expands your soft tissue, swelling your body up to twice its normal size.",
+     "description": "Adam's silhouette swells as trapped steam expands inside his muscular tissue.",
+     "set": {
+      "type": "space",
+      "color": "#020617"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 15,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "float"
+        },
+        {
+         "t": "@swelling",
+         "pose": "arms_up",
+         "dur": 0.8
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "pain"
+        }
+       ],
+       "jolts": [
+        {
+         "t": "@swelling",
+         "power": 0.7
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.chest",
+       "dist": 3.4,
+       "az": 20,
+       "el": 8,
+       "orbit": -25,
+       "push": 0.12
+      },
+      {
+       "t": "@swelling",
+       "cut": false,
+       "dur": 0.9,
+       "target": "adam.chest",
+       "dist": 2.2,
+       "az": -5,
+       "el": 2,
+       "push": 0.08
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.1,
+       "name": "riser"
+      },
+      {
+       "t": "@swelling",
+       "name": "rumble"
+      },
+      {
+       "t": "@size",
+       "name": "boom"
+      }
+     ],
+     "transition": "whip"
+    },
+    {
+     "id": "deoxygenated_blood",
+     "narration": "As your blood is starved of oxygen, you lose consciousness in just a few seconds.",
+     "description": "Blood flow inside an artery slows down rapidly and darkens as oxygen runs dry.",
+     "set": {
+      "type": "vessel",
+      "speed": [
+       [
+        0,
+        1.4
+       ],
+       [
+        1.2,
+        0.4
+       ],
+       [
+        2.8,
+        0.02
+       ]
+      ],
+      "cells": 65
+     },
+     "camera": [
+      {
+       "t": 0,
+       "target": [
+        0,
+        6,
+        0
+       ],
+       "dist": 8.0,
+       "az": 0,
+       "el": 0,
+       "orbit": 4,
+       "push": 0.06,
+       "lens": 26
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.0,
+       "name": "whoosh"
+      },
+      {
+       "t": "@starved",
+       "name": "powerdown"
+      },
+      {
+       "t": "@consciousness",
+       "name": "flatline",
+       "until": "100%",
+       "gain": 0.25
+      }
+     ],
+     "fx": [
+      {
+       "t": "@starved",
+       "type": "darken",
+       "until": "100%",
+       "to": 0.5
+      }
+     ],
+     "transition": "cut"
+    },
+    {
+     "id": "paralysis_sets_in",
+     "narration": "Within thirty seconds, circulatory failure and paralysis set in.",
+     "description": "Adam falls completely unconscious as his heart stops beating entirely.",
+     "set": {
+      "type": "dark",
+      "color": "#1e1b4b"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 30,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "sway"
+        },
+        {
+         "t": "@paralysis",
+         "pose": "lying",
+         "dur": 0.8
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "asleep"
+        }
+       ],
+       "pallor": [
+        {
+         "t": 0,
+         "to": 0.3
+        },
+        {
+         "t": "@paralysis",
+         "to": 0.75
+        }
+       ]
+      }
+     ],
+     "props": [
+      {
+       "id": "h_paralysis",
+       "type": "heart",
+       "loc": [
+        -0.5,
+        0,
+        1.1
+       ],
+       "scale": 0.55,
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "anim": [
+        {
+         "do": "stop",
+         "t": "@paralysis"
+        },
+        {
+         "do": "fade_color",
+         "t": "@paralysis",
+         "dur": 1.0,
+         "to": 0.6
+        }
+       ]
+      },
+      {
+       "type": "ecg",
+       "loc": [
+        -0.5,
+        -0.2,
+        1.7
+       ],
+       "width": 1.1,
+       "height": 0.18,
+       "color": "#ff4d4d"
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.chest",
+       "dist": 2.2,
+       "az": 25,
+       "el": 15,
+       "orbit": -10,
+       "push": 0.1
+      },
+      {
+       "t": "@paralysis",
+       "cut": false,
+       "dur": 0.7,
+       "target": "adam.head",
+       "dist": 1.4,
+       "az": -15,
+       "el": 30,
+       "push": 0.06
+      }
+     ],
+     "sfx": [
+      {
+       "t": 0.1,
+       "name": "heartbeat"
+      },
+      {
+       "t": "@failure",
+       "name": "flatline",
+       "until": "100%",
+       "gain": 0.4
+      },
+      {
+       "t": "@paralysis",
+       "name": "ringing",
+       "until": "100%",
+       "gain": 0.2
+      }
+     ],
+     "transition": "flash"
+    },
+    {
+     "id": "airlock_rescue_loop",
+     "narration": "Unless an airlock repressurizes you within ninety seconds, death becomes unavoidable.",
+     "description": "Pressure surges back inside an airlock as oxygen floods in, returning framing to the start to loop.",
+     "set": {
+      "type": "room",
+      "color": "#334155"
+     },
+     "actors": [
+      {
+       "id": "adam",
+       "character": "adam",
+       "top": [
+        "tshirt",
+        "#2c3e50"
+       ],
+       "bottom": [
+        "jeans",
+        "#1a252f"
+       ],
+       "facing": 0,
+       "poses": [
+        {
+         "t": 0,
+         "pose": "lying"
+        },
+        {
+         "t": "@repressurizes",
+         "pose": "prop_up",
+         "dur": 0.6
+        },
+        {
+         "t": "@unavoidable-0.3",
+         "pose": "float",
+         "dur": 0.5
+        }
+       ],
+       "expressions": [
+        {
+         "t": 0,
+         "name": "asleep"
+        },
+        {
+         "t": "@repressurizes",
+         "name": "scared",
+         "dur": 0.2
+        },
+        {
+         "t": "@unavoidable",
+         "name": "shocked",
+         "dur": 0.3
+        }
+       ],
+       "pallor": [
+        {
+         "t": 0,
+         "to": 0.75
+        },
+        {
+         "t": "@repressurizes",
+         "to": 0.0
+        }
+       ]
+      }
+     ],
+     "camera": [
+      {
+       "t": 0,
+       "target": "adam.chest",
+       "dist": 2.4,
+       "az": -20,
+       "el": 25,
+       "orbit": 15,
+       "push": 0.08
+      },
+      {
+       "t": "@unavoidable-0.35",
+       "cut": false,
+       "dur": 0.7,
+       "target": "adam.head",
+       "dist": 1.25,
+       "az": -15,
+       "el": 10,
+       "orbit": 0,
+       "push": 0
+      }
+     ],
+     "sfx": [
+      {
+       "t": "@repressurizes",
+       "name": "wind"
+      },
+      {
+       "t": "@repressurizes+0.2",
+       "name": "gasp"
+      },
+      {
+       "t": "@unavoidable",
+       "name": "boom"
+      }
+     ],
+     "fx": [
+      {
+       "t": "@repressurizes",
+       "type": "flash"
+      }
+     ],
+     "transition": "cut"
+    }
+   ],
+   "voice": "af_bella",
+   "keywords": [
+    "spacesuit",
+    "boiling",
+    "ebullism",
+    "paralysis",
+    "repressurizes"
+   ]
   }
  }
 }
