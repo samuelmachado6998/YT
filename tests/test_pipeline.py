@@ -372,6 +372,10 @@ class PictureGate(unittest.TestCase):
     def test_repaired_pictures_pass(self):
         self.assertEqual(self.run_with([([1, 2], [{"problem": "dark"}] * 2), ([], [])]), 0)
 
+    def test_small_flaws_do_not_drop_the_topic(self):
+        small = [{"problem": "edge", "serious": False}] * 3
+        self.assertEqual(self.run_with([([1], small), ([1], small), ([1], small)]), 1)
+
     def test_bad_pictures_drop_the_topic(self):
         with self.assertRaises(RuntimeError):
             self.run_with([([1, 2], [{"problem": "dark"}] * 2)] * 3)

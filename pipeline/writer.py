@@ -193,7 +193,8 @@ Storyboard:
 {GUIDE}
 
 Judge only real defects: main subject out of frame, cut off, tiny or hidden; objects intersecting faces; empty or black frames; picture unrelated to the narration; a subject built from primitives that a viewer would not recognise without the narration (replace it with a person, an organ or a library prop).
-For each defective scene return the complete corrected scene with the same narration. Return JSON: {{"defects": [{{"scene": 1, "problem": "...", "fixed": {{...}}}}]}}; an empty list if all is fine.""", VOICE, images=[b for _, b in stills], temperature=.3)
+For each defective scene return the complete corrected scene with the same narration. Return JSON: {{"defects": [{{"scene": 1, "problem": "...", "serious": true, "fixed": {{...}}}}]}}; an empty list if all is fine.
+"serious" is true when a viewer would notice at once that something is broken, missing or misleading; false for an edge slightly cropped, a light overlap or a matter of taste.""", VOICE, images=[b for _, b in stills], temperature=.3)
     r = prune(r) or {}
     if not isinstance(r.get("defects", []), list):
         raise RuntimeError("the picture review came back in the wrong form")

@@ -108,10 +108,11 @@ def develop(t, V, cfg):
     for turn in range(0 if done.get("approved") else 3):   # approved: the pictures already passed, by eye or in an earlier attempt
         b2, changed, defects = writer.review(b, V, stills(tb, show))
         log(f"picture review {turn + 1}: {len(defects)} defects")
-        if not defects:
+        bad = [d for d in defects if d.get("serious", True)]
+        if not defects or (turn and not bad):   # after one round of repairs, small flaws of framing are left alone
             break
         if turn == 2 or not changed:
-            if len(defects) > 1:
+            if len(bad) > 1:
                 raise RuntimeError("the pictures are not good enough: " + "; ".join(str(d.get("problem")) for d in defects)[:300])
             break
         b, show = b2, changed

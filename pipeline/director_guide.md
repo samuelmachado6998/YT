@@ -27,6 +27,7 @@ Fields
 - sfx: [{"t", "name", "until", "gain"}], fx: [{"t", "type", "until", "to"}], transition to the next scene.
 
 Rules
+0. The subject fills most of the frame: never a mostly empty picture. When the narration names a body part that the library lacks, show the person with an x-ray window or ghost body there, not loose bubbles.
 1. Something meaningful moves in every scene: a pose change, an organ working, an object arriving. Never a still picture.
 2. The first frame of scene 1 already shows the most striking image. No fade-in.
 3. Change set, colour, scale and angle from scene to scene; alternate people, close-ups and big views. Do not use studio more than half of the time.
