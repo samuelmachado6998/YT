@@ -69,6 +69,10 @@ A partir daqui sai um vídeo público por dia, sozinho, às 16:17 UTC (o GitHub 
 - **Três vídeos por dia**: no mesmo ficheiro, apaga o `# ` das outras duas linhas `cron`.
 - **Mais rápido ou mais nítido**: `render_scale` e `samples` em `config/config.yaml`.
 
+## Publicar um vídeo já feito
+
+Para um vídeo feito noutro sítio (por exemplo no DaVinci AI), usa em **Actions** o fluxo **Publish a finished video**, com o endereço do MP4, o título e a descrição. Recusa vídeos que não sejam verticais, sem som ou repetidos. Não conta como o vídeo do dia nem altera o horário.
+
 ## Quando algo falha
 
 O sistema repete sozinho duas vezes. Se não resolver, abre um *issue* com a ligação para o erro.
