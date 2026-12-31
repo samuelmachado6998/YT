@@ -266,6 +266,26 @@ class Sound(unittest.TestCase):
         self.assertTrue(all(a[2] <= b[1] + 1e-6 for a, b in zip(g, g[1:])))
 
 
+class FactCheckEnds(unittest.TestCase):
+    def run_with(self, serious):
+        q = "one two three four five six seven"
+        script = {"title": "t", "scenes": [{"narration": "a"}], "claims": [{"claim": "c", "quote": q, "scene": 1}] * 3}
+        seen = []
+        with mock.patch.object(writer, "ask", side_effect=lambda p, *a, **k: (seen.append(p), copy.deepcopy(script))[1]), \
+                mock.patch.object(writer, "fact_check", return_value=[{"why": "wording", "serious": serious}]):
+            r = writer.write_script({"question": "q", "src": [{"id": "S1", "title": "T", "url": "u", "text": q}]})
+        return r, seen
+
+    def test_wording_alone_does_not_block(self):
+        r, seen = self.run_with(False)
+        self.assertEqual((len(seen), r["sources"][0]["url"]), (3, "u"))
+        self.assertIn("YOUR PREVIOUS DRAFT", seen[1])
+
+    def test_false_statements_block(self):
+        with self.assertRaises(RuntimeError):
+            self.run_with(True)
+
+
 class PictureGate(unittest.TestCase):
     """Videos go live unattended, so bad pictures must stop a topic."""
 

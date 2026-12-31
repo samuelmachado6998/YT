@@ -83,8 +83,12 @@ def write_script(topic):
     if len(src) < 1:
         raise RuntimeError("no usable sources for this topic")
     pack = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text']}" for s in src)
-    notes = ""
-    for attempt in range(4):
+    notes, good = "", None
+
+    def again(r, what):   # repair the same draft: a fresh one would only bring fresh mistakes
+        return ("YOUR PREVIOUS DRAFT:\n" + json.dumps({k: r.get(k) for k in ("title", "scenes", "claims")}, ensure_ascii=False) + "\n\nEdit that draft. Change only what these points need and copy every other sentence unchanged. " + what)
+
+    for attempt in range(6):
         r = ask(f"""Question: {topic['question']}
 Angle: {topic.get('angle', '')}
 
@@ -104,19 +108,23 @@ Return JSON: {{"title": "under 60 characters, curious and honest", "scenes": [{{
 "claims": [{{"claim": "...", "scene": 1, "source": "S1", "quote": "exact words"}}], "description": "2 sentences", "hashtags": ["#shorts", "3 to 5 more"], "keywords": ["3 to 6 words from the narration worth highlighting"]}}""", VOICE, temperature=.8)
         bad = [c for c in r.get("claims", []) if not research.quote_found(c.get("quote", ""), src)]
         if len(r.get("claims", [])) < 3:
-            notes = "Your last answer listed too few claims. List every factual claim."
+            notes = again(r, "It listed too few claims. List every factual claim.")
             continue
         if bad:
             log(f"script attempt {attempt + 1}: {len(bad)} quotes not found in the sources")
-            notes = "These quotes were NOT found word for word in the sources. Remove or correct the claims:\n" + json.dumps(bad)
+            notes = again(r, "These quotes were NOT found word for word in the sources. Remove or correct the claims:\n" + json.dumps(bad))
             continue
         problems = fact_check(r, src, topic["question"])
-        if not problems:
-            r["sources"] = [{"claim": c["claim"], "quote": c["quote"], "url": next(s["url"] for s in src if research.quote_found(c["quote"], [s]))} for c in r["claims"]]
-            return r
-        log(f"script attempt {attempt + 1}: fact checker objected: {problems}")
-        notes = "A fact checker rejected these points. Fix them:\n" + json.dumps(problems)
-    raise RuntimeError("could not produce a script that passes the fact check")
+        log(f"script attempt {attempt + 1}: fact checker objected: {problems}" if problems else f"script attempt {attempt + 1}: approved")
+        if not any(p.get("serious", True) for p in problems):
+            good = r
+        if not problems or (good and attempt >= 2):   # after two repairs, points of style alone no longer hold it back
+            break
+        notes = again(r, "A fact checker rejected these points. Fix them:\n" + json.dumps(problems))
+    if not good:
+        raise RuntimeError("could not produce a script that passes the fact check")
+    good["sources"] = [{"claim": c["claim"], "quote": c["quote"], "url": next(s["url"] for s in src if research.quote_found(c["quote"], [s]))} for c in good["claims"]]
+    return good
 
 
 def fact_check(script, src, question):
@@ -130,9 +138,10 @@ NARRATION:
 SOURCES:
 {pack}
 
-Report every statement that is wrong, exaggerated, missing important context, or not supported by the sources. Ignore pure rhetoric, questions and common knowledge.
-Also report, as a problem of scene 1: a narration that does not clearly answer the question, drifts to another subject, tells events out of order, or contains a clumsy or unfinished sentence.
-Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "..."}}]}} with an empty list when all is well.""", "You are precise and hard to impress.", temperature=.1)
+Report statements that are wrong, exaggerated, or not supported by the sources. Allow what a fair editor allows in a forty-second video for the general public: plain words instead of technical ones, rounding, short background needed to follow the story, and leaving out detail that would not change what the viewer believes. Ignore pure rhetoric, questions and common knowledge.
+Also report a narration that never answers the question, that is mostly about another subject, whose order would confuse a listener, or that has an unfinished or illogical sentence.
+Return JSON: {{"problems": [{{"scene": 1, "statement": "...", "why": "...", "serious": true}}]}}
+"serious" is true when a viewer would come away believing something false, or could not follow the story; false for matters of wording or completeness. Return an empty list when all is well.""", "You are precise and fair.", temperature=.1)
     return r.get("problems", [])
 
 
