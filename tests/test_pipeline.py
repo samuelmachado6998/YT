@@ -296,7 +296,12 @@ class PictureGate(unittest.TestCase):
         with mock.patch.object(writer, "write_script", return_value={"title": "t"}), mock.patch.object(writer, "storyboard", return_value=dict(board)), \
                 mock.patch.object(main, "timed", return_value=({"seconds": 40}, [])), mock.patch.object(main, "stills", return_value=[]), \
                 mock.patch.object(writer, "review", side_effect=lambda b, V, f: (b, *reviews.pop(0))):
-            main.develop({}, {}, util.config())
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(main, "DRAFT", Path(d) / "draft.json"):
+                main.develop({"question": "q"}, {}, util.config())
+                self.assertEqual(main.draft(None)["done"]["script"]["title"], "t")
+                with mock.patch.object(writer, "write_script", side_effect=AssertionError), mock.patch.object(writer, "storyboard", side_effect=AssertionError), \
+                        mock.patch.object(writer, "review", return_value=(board, [], [])):
+                    main.develop(main.draft(None), {}, util.config())   # goes on without asking the writer again
         return len(reviews)
 
     def test_repaired_pictures_pass(self):

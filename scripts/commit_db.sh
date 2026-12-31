@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add data/curi.sqlite
+git add -A data
 git diff --cached --quiet && { echo "Register unchanged."; exit 0; }
 git commit -qm "$1"
 for i in 1 2 3 4 5; do

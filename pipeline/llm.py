@@ -11,8 +11,8 @@ from .util import Fatal, config, log, retry, secret
 BASE = os.environ.get("GEMINI_BASE", "https://generativelanguage.googleapis.com/v1beta")
 
 
-class UsedUp(Fatal):
-    pass
+class Unavailable(Fatal):
+    """This model is no use for now; the next one takes over."""
 
 
 class Busy(RuntimeError):
@@ -24,12 +24,15 @@ def _call(model, body):
     key = secret("GEMINI_API_KEY")
     if not key:
         raise Fatal("GEMINI_API_KEY is not set")
-    r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=480)
+    try:
+        r = requests.post(f"{BASE}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=480)
+    except requests.ReadTimeout:
+        raise Unavailable("no answer in eight minutes") from None   # do not queue again behind the same slow model
     log(f"{model} answered HTTP {r.status_code} in {r.elapsed.total_seconds():.0f}s")
     if r.status_code in (429, 500, 502, 503, 504):
         quota = ", ".join(sorted(set(re.findall(r'"quotaId":\s*"([^"]+)"', r.text))))
         if "PerDay" in quota:
-            raise UsedUp(f"daily free quota used up ({quota})")
+            raise Unavailable(f"daily free quota used up ({quota})")
         e = Busy(f"HTTP {r.status_code} {quota} {' '.join(r.text.split())[:200]}")
         m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
         e.retry_after = min(75, int(m[1]) + 1) if m else 0
@@ -65,7 +68,7 @@ def ask(prompt, system=None, images=(), temperature=1.0, simple=False):
                 last = e
                 log(f"{m} returned malformed JSON, asking again")
             except Fatal as e:
-                if not isinstance(e, UsedUp) and ("not set" in str(e) or "401" in str(e) or "403" in str(e) or "API key" in str(e)):
+                if not isinstance(e, Unavailable) and ("not set" in str(e) or "401" in str(e) or "403" in str(e) or "API key" in str(e)):
                     raise
                 last = e
                 break

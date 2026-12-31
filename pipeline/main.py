@@ -24,6 +24,7 @@ from .db import DB
 from .util import ROOT, Fatal, config, gh_output, log, save
 
 WORK = Path(os.environ.get("CURI_WORK", ROOT / "work"))
+DRAFT = ROOT / "data/draft.json"
 
 
 def shards(tb, n):
@@ -71,14 +72,33 @@ def stills(tb, scenes=None):
     return out
 
 
+def keep(t, **done):
+    save(DRAFT, {**{k: v for k, v in t.items() if k != "src"}, "done": done})
+
+
+def draft(topic):
+    """The unfinished video of an earlier attempt, unless another topic was asked for."""
+    if DRAFT.exists():
+        t = json.loads(DRAFT.read_text(encoding="utf-8"))
+        if not topic or topic == t.get("owner_topic"):
+            log("continuing the unfinished video:", t["question"])
+            return t
+    return None
+
+
 def develop(t, V, cfg):
     """Everything from an idea to a timed, test-rendered storyboard."""
     from . import writer
 
-    s = writer.write_script(t)
+    done = t.get("done", {})   # work saved by an attempt that ran out of allowance
+    s = done.get("script") or writer.write_script(t)
     log("title:", s["title"])
-    b = writer.storyboard(t, s, V)
-    b.update(voice=random.choice(cfg["voice"]["names"]), keywords=s.get("keywords", []))
+    keep(t, script=s)
+    b = done.get("board")
+    if not b:
+        b = writer.storyboard(t, s, V)
+        b.update(voice=random.choice(cfg["voice"]["names"]), keywords=s.get("keywords", []))
+        keep(t, script=s, board=b)
     tb, au = timed(b, cfg)
     if not cfg["video"]["min_seconds"] <= tb["seconds"] <= cfg["video"]["max_seconds"]:
         raise RuntimeError(f"narration lasts {tb['seconds']:.0f}s, outside the allowed range")
@@ -111,16 +131,18 @@ def plan(topic=None, board_path=None):
 
         V = validate.vocabulary()
         for attempt in range(4):
-            t = writer.pick_topic(db, V, topic)
+            t = draft(topic) or writer.pick_topic(db, V, topic)
             log("topic:", t["question"], "|", t.get("category"))
             try:
                 b, tb, au, s = develop(t, V, cfg)
+                DRAFT.unlink(missing_ok=True)
                 break
             except Fatal:
                 raise
             except Exception as e:
                 # Remember the topic as rejected, so neither the queue nor tomorrow's run gets stuck on it.
                 log(f"topic given up: {e}")
+                DRAFT.unlink(missing_ok=True)
                 db.put(f"{vid}-x{attempt}", status="rejected", topic=t.get("owner_topic") or t["question"], category=t.get("category"), error=str(e)[:500])
                 if topic or attempt == 3:
                     raise

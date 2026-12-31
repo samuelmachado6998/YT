@@ -59,6 +59,9 @@ jobs:
           TOPIC: ${{ inputs.topic }}
           BOARD: ${{ inputs.board }}
         run: python -m pipeline.main plan --topic "$TOPIC" --board "$BOARD"
+      - name: Keep the approved script for the next attempt
+        if: failure() && steps.plan.outcome == 'failure'
+        run: bash scripts/commit_db.sh "Progress of an unfinished plan"
       - name: Reserve the topic
         if: steps.need.outputs.go
         run: bash scripts/commit_db.sh "Plan ${{ steps.plan.outputs.id }}"
