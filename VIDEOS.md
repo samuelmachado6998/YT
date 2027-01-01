@@ -3,9 +3,10 @@
 ## Próximos
 
 - **A ser feito agora:** What happens when lightning strikes a person?
-1. What if the Earth suddenly stopped spinning? (sábado, 02/01)
-2. What does extreme cold do to the human body? (domingo, 03/01)
-3. How does a virus get inside your cells? (segunda, 04/01)
+1. What happens to your body if you stay awake for 24 hours? (sábado, 02/01)
+2. What if the Earth suddenly stopped spinning? (domingo, 03/01)
+3. What does extreme cold do to the human body? (segunda, 04/01)
+4. How does a virus get inside your cells? (terça, 05/01)
 
 As datas são previsões, com um vídeo por dia às 16h17 (UTC). Se um tema não passar na revisão, avança o seguinte.
 
