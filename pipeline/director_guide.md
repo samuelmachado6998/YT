@@ -17,6 +17,7 @@ Fields
   "holds": [{"type", "hand": "R"|"L", "scale": 0.2, "rot"}], "wears": [{"type": "roman_helmet", "scale": 0.24} | {"type": "stethoscope"}]}]
   A person who falls: sway, buckle (0.4 s), falling (0.4 s), lying.
   An x-ray window on a lying person only reads from above: "el" 70 to 80, close it ("until") at the moment the camera cuts away, and never move the camera to a low angle while it is open.
+  "fern_marks": {"t", "until"}: red Lichtenberg branches on the skin of the left forearm (lightning only); pose check_pulse, camera on "hands", dist 0.6 to 0.95, el 35.
 - props: [{"id", "type", "loc", "rot" (degrees), "scale", "color", "anim": [{"do", "t", "dur", "to", ...}]}]
   Sizes at scale 1: organs about 1.5 m, planets 1 m across, syringe 1.2 m, dna 2 m, virus 1 m, clock 1 m, tree 2 m, column 2 m, pyramid 2 m wide, sword 1 m, rocket 1.5 m, lightning 4 m tall with its foot at loc, red_cell 1 m, bubble 1 m (clear; use several at 0.03 to 0.15 for vapour, gas or boiling). water, oxygen and co2 are molecule models, not liquid or gas. Put floating subjects at z=1.2 with scale 0.5 to 0.7.
   anim: move/rotate {"to": [x,y,z]}, spin {"speed": deg/s}, scale {"to": factor}, appear, vanish, drop {"height"}, shake, pulse {"bpm"}, heart: beat {"bpm"}, stop, flutter; lungs: breathe {"rate"}, stop; glow {"to": 0..1}, fade_color {"to": 0..1, "color"}; thermometer: level {"to": 0..1}.
@@ -37,3 +38,6 @@ Rules
 7. Anatomy and history must be right: the heart sits slightly to the person's left, period clothing and tools only, injections go into a vein and never into an organ.
 8. The last scene should end on framing close to the start of scene 1.
 9. Do not open the head or show the brain by habit. Use the head x-ray only when the narration of that scene is about what happens in the brain and the picture explains it better than the person's face, body or surroundings would; then at most in two scenes, and not as the opening image unless the brain is the topic. Many videos need none.
+10. A number or word next to a standing person goes above the head, never beside it or in front of the face: text3d loc [0, 0, 1.85] (2.05 for a tall man), scale 0.3 up to three characters, 0.16 up to ten; camera target [0, 0, 1.3], dist 3.3, or [0, 0, 1.42] with dist 2.7, in every shot of that scene. Do not pan to the chest or head while the text shows. Never use "spin" on a clock: it turns the whole object.
+11. Lightning that strikes a person: loc at the top of the head ([0, 0, 1.55]), scale 0.6, camera target [0, 0, 1.75], dist 3.6.
+12. Clothes contrast with the background: light or bright clothes on dark sets. At most three dark scenes in a video unless it is about space or night.

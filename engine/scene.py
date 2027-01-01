@@ -118,6 +118,8 @@ class Stage:
         ac.head["crown"] = max(v.co.z for v in parts["body"].data.vertices) - ac.head["head"].z
         for x in a.get("xray", []):
             self._xray(ac, parts, x)
+        if a.get("fern_marks"):
+            self._fern_marks(ac, parts["body"], a["fern_marks"])
         if a.get("ghost"):
             self._ghost(ac, parts, a["ghost"])
         for p in a.get("holds", []):
@@ -227,6 +229,67 @@ class Stage:
             me.materials.clear()
             me.materials.append(m)
             world_to_window(m, ctrl, "#ffffff", grow, False)
+
+    def _fern_marks(self, ac, body, q):
+        """Lichtenberg figure: fine red branches on the inner side of the left forearm, lying on the skin and moving with it."""
+        from mathutils.bvhtree import BVHTree
+
+        me = body.data
+        bv = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+        A, B = ac.head["lowerarm01.L"], ac.head["wrist.L"]
+        ax = (B - A).normalized()
+        L0 = (B - A).length
+        side = ax.cross(Vector((0, 1, 0))).normalized()
+        up = side.cross(ax)
+        rng = np.random.default_rng(4)
+        R = .022 * ac.H                     # typical radius of the arm: turns sideways distance into an angle
+        mid = math.radians(q.get("turn", 12))
+        m = M.simple("fern", "#b0242f", .5, vary=.1)
+        nt = m.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        src = out.inputs[0].links[0].from_socket
+        lv, mx, tr = nt.nodes.new("ShaderNodeValue"), nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBsdfTransparent")
+        lv.name = "shown"
+        nt.links.new(lv.outputs[0], mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(src, mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs[0])
+        v = [ease((f / self.fps - q.get("t", 0)) / .6) * (1 - ease((f / self.fps - q.get("until", 1e9)) / 1.2)) for f in self.fr]
+        _curve(_action(nt, "fern"), nt, 'nodes["shown"].outputs[0].default_value', 0, self.fr, np.array(v, np.float32))
+        vg = {g.index: g.name for g in body.vertex_groups if g.name in ac.head}
+
+        def line(x, y, ang, length, rad, depth):
+            """A wandering branch on the unrolled arm: x along it, y around it, both in metres."""
+            n = max(5, int(length / (.004 * ac.H)))
+            pts, hits, kids = [], [], []
+            for i in range(n):
+                hit = None
+                if .02 * L0 < x < .97 * L0 and abs(y / R) < 1.9:
+                    th = mid + y / R
+                    d = side * math.cos(th) + up * math.sin(th)
+                    hit = bv.ray_cast(A + ax * x + d * .05 * ac.H, -d)
+                if not hit or hit[0] is None:
+                    break
+                pts.append(np.array(hit[0][:]))
+                hits.append(hit[2])
+                if depth and i and i % 2 == 0:
+                    kids.append((x, y, ang + rng.choice((-1, 1)) * rng.uniform(.55, .95), length * rng.uniform(.3, .55) * (1 - .6 * i / n), rad * .62, depth - 1))
+                ang += rng.normal(0, .16)
+                x += math.cos(ang) * length / n
+                y += math.sin(ang) * length / n
+            if len(pts) > 2:
+                ob = tube(pts, np.linspace(rad, rad * .35, len(pts)), m, name="fern", sides=6)
+                for i, h in enumerate(hits):
+                    for g in me.vertices[me.polygons[h].vertices[0]].groups:
+                        if g.group in vg:
+                            (ob.vertex_groups.get(vg[g.group]) or ob.vertex_groups.new(name=vg[g.group])).add(list(range(i * 6, i * 6 + 6)), g.weight, "ADD")
+                ob.modifiers.new("arm", "ARMATURE").object = ac.rig
+                ob.parent = ac.rig
+            for k in kids:
+                line(*k)
+
+        for y, a in ((0, .0), (.1 * R, .42), (-.1 * R, -.42)):
+            line(.06 * L0, y, a, .85 * L0 if a == 0 else .5 * L0, .0011 * ac.H, 3 if a == 0 else 2)
 
     def _ghost(self, ac, parts, g):
         """Whole-body x-ray with glowing vessels; blood pulses run outwards from the heart."""
