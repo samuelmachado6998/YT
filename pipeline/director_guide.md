@@ -36,3 +36,4 @@ Rules
 6. Two to four sound effects per scene, on the action.
 7. Anatomy and history must be right: the heart sits slightly to the person's left, period clothing and tools only, injections go into a vein and never into an organ.
 8. The last scene should end on framing close to the start of scene 1.
+9. Do not open the head or show the brain by habit. Use the head x-ray only when the narration of that scene is about what happens in the brain and the picture explains it better than the person's face, body or surroundings would; then at most in two scenes, and not as the opening image unless the brain is the topic. Many videos need none.
