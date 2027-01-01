@@ -2,7 +2,6 @@
 
 ## Próximos
 
-- **A ser feito agora:** What happens when lightning strikes a person?
 1. What happens to your body if you stay awake for 24 hours? (sábado, 02/01)
 2. What if the Earth suddenly stopped spinning? (domingo, 03/01)
 3. What does extreme cold do to the human body? (segunda, 04/01)
@@ -14,6 +13,7 @@ Para mudar a ordem ou juntar temas, [edita a lista](../../edit/main/data/topics.
 
 ## Publicados
 
+- 01/01: [O que um raio faz no seu corpo num instante?](https://www.youtube.com/shorts/zWiyaRTg77s)
 - 01/01: [2027 vai ser um ano raro! 😳](https://www.youtube.com/shorts/iP7bGisgFUA)
 - 31/12: [Por que o medo faz seu coração disparar?](https://www.youtube.com/shorts/dKaYZQ9pRz4)
 - 31/12: [Engoliu chiclete? Olha o que acontece 😳](https://www.youtube.com/shorts/zD-O4qxuA6g)
