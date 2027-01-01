@@ -158,7 +158,7 @@ class Stage:
     ORGAN_AT = {"heart": ("spine01", lambda h, H: h["spine01"] + Vector((.012 * H, -.030 * H, .003 * H)), .080),
                 "lungs": ("spine01", lambda h, H: h["spine01"] + Vector((0, .004 * H, .012 * H)), .118),
                 "ribcage": ("spine01", lambda h, H: h["spine01"] + Vector((0, .002 * H, .010 * H)), .128),
-                "brain": ("head", lambda h, H: h["head"] + Vector((0, -.002 * H, h["crown"] - .0455 * H)), .085),
+                "brain": ("head", lambda h, H: h["head"] + Vector((0, .0005 * H, h["crown"] - .0455 * H)), .081),
                 "skull": ("head", lambda h, H: h["head"] + Vector((0, -.004 * H, .060 * H)), .150)}
 
     def _organ_in(self, ac, o):
@@ -198,8 +198,8 @@ class Stage:
             self._skull_edge(ac, parts["body"], ctrl)
         for o in x.get("organs", [{"type": "heart"}] if region == "chest" else [{"type": "brain"}]):
             pr = self._organ_in(ac, o)
-            if region == "head" and o["type"] == "brain":   # it rises a little out of the open skull
-                _curve(_action(pr.root, "rise"), pr.root, "delta_location", 2, self.fr, (e * .30).astype(np.float32))
+            if region == "head" and o["type"] == "brain":   # it settles just above the rim, still inside the skull
+                _curve(_action(pr.root, "rise"), pr.root, "delta_location", 2, self.fr, (e * .03).astype(np.float32))
 
     def _skull_edge(self, ac, body, ctrl):
         """Bone and the lining under it, just inside the skin, so that the open head has a real edge around the brain."""
