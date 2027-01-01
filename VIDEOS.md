@@ -2,11 +2,10 @@
 
 ## Próximos
 
-1. What happens to your body if you stay awake for 24 hours? (sexta, 01/01)
-2. What happens when lightning strikes a person? (sábado, 02/01)
-3. What if the Earth suddenly stopped spinning? (domingo, 03/01)
-4. What does extreme cold do to the human body? (segunda, 04/01)
-5. How does a virus get inside your cells? (terça, 05/01)
+- **A ser feito agora:** What happens when lightning strikes a person?
+1. What if the Earth suddenly stopped spinning? (sábado, 02/01)
+2. What does extreme cold do to the human body? (domingo, 03/01)
+3. How does a virus get inside your cells? (segunda, 04/01)
 
 As datas são previsões, com um vídeo por dia às 16h17 (UTC). Se um tema não passar na revisão, avança o seguinte.
 
@@ -14,6 +13,7 @@ Para mudar a ordem ou juntar temas, [edita a lista](../../edit/main/data/topics.
 
 ## Publicados
 
+- 01/01: [2027 vai ser um ano raro! 😳](https://www.youtube.com/shorts/iP7bGisgFUA)
 - 31/12: [Por que o medo faz seu coração disparar?](https://www.youtube.com/shorts/dKaYZQ9pRz4)
 - 31/12: [Engoliu chiclete? Olha o que acontece 😳](https://www.youtube.com/shorts/zD-O4qxuA6g)
 - 31/12: [What Happens to an Unprotected Body in Space?](https://www.youtube.com/shorts/XmpXjnRDAzs)
