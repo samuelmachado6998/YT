@@ -7,7 +7,7 @@ SFX = "heartbeat fastbeat boom impact bodyfall whoosh riser powerdown flatline r
 MOODS = "tension wonder epic playful dark space".split()
 TRANS = "whip zoom flash cut".split()
 FX = "flash darken tunnel shake cold".split()
-DO = "move rotate spin scale appear vanish shake drop pulse beat stop flutter breathe glow fade_color level".split()
+DO = "move rotate spin scale appear vanish shake drop pulse beat stop flutter breathe glow fade_color level squash".split()
 
 
 def vocabulary():
@@ -106,6 +106,10 @@ def _check(b, V, seconds):
                 vec(q.get("to"), n + " walk to", 12)
                 if "t" not in q or "until" not in q:
                     e.append(f"{n}: a walk needs t and until")
+            for q in a.get("flies", []):
+                vec(q.get("to"), n + " flies to", 12)
+                if "t" not in q or "until" not in q:
+                    e.append(f"{n}: flies needs t and until")
             for x in a.get("xray", []):
                 one(x.get("region", "chest"), ["chest", "head"], n + " xray region")
                 for o in x.get("organs", []):

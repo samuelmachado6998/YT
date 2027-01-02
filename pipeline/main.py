@@ -107,13 +107,13 @@ def develop(t, V, cfg):
         raise RuntimeError(f"narration lasts {tb['seconds']:.0f}s, outside the allowed range")
     # Nobody watches the video before it goes live, so the pictures must pass here or the topic is dropped.
     show = None
-    for turn in range(0 if done.get("approved") else 3):   # approved: the pictures already passed, by eye or in an earlier attempt
+    for turn in range(0 if done.get("approved") else 5):   # approved: the pictures already passed, by eye or in an earlier attempt
         b2, changed, defects = writer.review(b, V, stills(tb, show))
         log(f"picture review {turn + 1}: {len(defects)} defects")
         bad = [d for d in defects if d.get("serious", True)]
         if not defects or (turn and not bad):   # after one round of repairs, small flaws of framing are left alone
             break
-        if turn == 2 or not changed:
+        if turn == 4 or not changed:
             if len(bad) > 1:
                 raise RuntimeError("the pictures are not good enough: " + "; ".join(str(d.get("problem")) for d in defects)[:300])
             break

@@ -378,7 +378,7 @@ class PictureGate(unittest.TestCase):
 
     def test_bad_pictures_drop_the_topic(self):
         with self.assertRaises(RuntimeError):
-            self.run_with([([1, 2], [{"problem": "dark"}] * 2)] * 3)
+            self.run_with([([1, 2], [{"problem": "dark"}] * 2)] * 5)
 
     def test_crude_storyboard_is_refused(self):
         from pipeline import validate

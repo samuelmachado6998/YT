@@ -99,6 +99,8 @@ class Stage:
             ac.look(q.get("t", 0), q.get("yaw", 0), q.get("pitch", 0), q.get("dur", .18))
         for q in a.get("walks", []):
             ac.walk(q["t"], q["until"], q["to"], q.get("run", False))
+        for q in a.get("flies", []):
+            ac.fly(q["t"], q["until"], q["to"])
         for q in a.get("jolts", []):
             ac.jolt(q["t"], q.get("power", 1))
         for q in a.get("shakes", []):

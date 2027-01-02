@@ -603,7 +603,7 @@ class Prop:
         ts = np.arange(frames + 1) / fps
         fr = np.arange(frames + 1, dtype=np.float32)
         loc, rot = np.tile(self.loc, (frames + 1, 1)), np.tile(self.rot, (frames + 1, 1))
-        sc = np.full(frames + 1, self.scale)
+        sc, flat = np.full(frames + 1, self.scale), np.full(frames + 1, float(self.spec.get("squash", 1)))
         self.beat_times = []
         for a in sorted(self.anim, key=lambda a: a.get("t", 0)):
             t0, d, do = a.get("t", 0), max(a.get("dur", .6), 1e-3), a["do"]
@@ -616,6 +616,8 @@ class Prop:
                 rot[:, 2] += np.clip(ts - t0, 0, a.get("dur", 1e9)) * a.get("speed", 40)
             elif do == "scale":
                 sc += (a["to"] * self.scale - sc[-1]) * e
+            elif do == "squash":            # wider at the equator and flatter at the poles, same volume
+                flat += (a["to"] - flat[-1]) * e
             elif do == "appear":
                 x = np.clip((ts - t0) / min(d, .45), 0, 1)
                 sc *= np.where(ts < t0, 0, 1 - np.exp(-6 * x) * np.cos(x * 9) * (x < 1))
@@ -639,7 +641,7 @@ class Prop:
         for i in range(3):
             _curve(act, self.root, "location", i, fr, loc[:, i].astype(np.float32))
             _curve(act, self.root, "rotation_euler", i, fr, np.radians(rot[:, i]).astype(np.float32))
-            _curve(act, self.root, "scale", i, fr, np.maximum(sc, 1e-4).astype(np.float32))
+            _curve(act, self.root, "scale", i, fr, np.maximum(sc * (flat if i < 2 else flat ** -2), 1e-4).astype(np.float32))
         self.track = loc
         if self.kind == "heart":
             v, a, self.beat_times = self.beats(frames, fps)

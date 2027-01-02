@@ -146,6 +146,10 @@ class Actor:
     def walk(self, t0, t1, to, run=False):
         self.moves.append((t0, t1, Vector(to), run))
 
+    def fly(self, t0, t1, to):
+        """Thrown through the air: the body keeps its pose and does not step or turn."""
+        self.moves.append((t0, t1, Vector(to), "fly"))
+
     def jolt(self, t, power=1.0):
         self.jolts.append((t, power))
 
@@ -301,13 +305,15 @@ class Actor:
         """Returns (location offset, pose override) while walking."""
         loc = Vector(self._home)
         yaw, over = self._yaw, None
-        for t0, t1, to, run in sorted(self.moves):
+        for t0, t1, to, run in sorted(self.moves, key=lambda m: m[0]):
             if t <= t0:
                 break
             f = min(1, (t - t0) / (t1 - t0))
             f2 = f + .0 * math.sin(f)
             src = loc.copy()
             loc = src.lerp(to, f2)
+            if run == "fly":
+                continue
             dv = to - src
             if dv.length > .05:
                 yaw = math.atan2(dv.x, -dv.y)
