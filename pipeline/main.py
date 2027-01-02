@@ -28,13 +28,23 @@ WORK = Path(os.environ.get("CURI_WORK", ROOT / "work"))
 DRAFT = ROOT / "data/draft.json"
 
 
+SLOW = {"meadow": 3.5, "snow": 1.6, "room": 1.3}   # render time per frame, studio = 1
+
+
 def shards(tb, n):
     """Split all frames into n contiguous shares: [[(scene, first, last), ...], ...]."""
     cells = [(i, f) for i, s in enumerate(tb["scenes"]) for f in range(int(round(s["duration"] * tb["fps"])))]
     n = max(1, min(n, len(cells)))
+    # a landscape takes several times longer per frame than a studio, so its frames count for more
+    cost = [0.0]
+    for i, _ in cells:
+        cost.append(cost[-1] + SLOW.get(tb["scenes"][i].get("set", {}).get("type"), 1))
+    cut = [min(range(len(cost)), key=lambda q: abs(cost[q] - cost[-1] * k / n)) for k in range(n + 1)]
     out = []
     for k in range(n):
-        part = cells[len(cells) * k // n: len(cells) * (k + 1) // n]
+        part = cells[cut[k]: cut[k + 1]]
+        if not part:
+            continue
         seg = []
         for i, f in part:
             if seg and seg[-1][0] == i:
